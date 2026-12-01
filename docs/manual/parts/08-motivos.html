@@ -1,0 +1,27 @@
+<!--motivos|8. Motivos de pendência (e o moreticket)-->
+<p>Os motivos dizem <b>por que</b> um chamado está pendente. Com eles, o painel mostra há quanto tempo e por quê cada chamado está parado, e o indicador Pendentes divide a fila por motivo.</p>
+<div class="note"><b>Onde fica:</b> Painel → <b>Configuração</b> → cartão <b>Motivos de pendência</b> (direito Configuração).</div>
+[[flow:Configuração>Motivos de pendência>Editar a linha>Salvar (ou Novo motivo → Criar)]]
+[[fig:config-motivos|Cadastro dos motivos de pendência.]]
+<ol>
+<li><b>Ícone</b>, na cor do motivo — como aparece na ficha e no painel.</li>
+<li><b>Nome</b> (ex.: Aguardando usuário).</li>
+<li><b>Cor</b> (clique para escolher) e <b>ícone</b> (lista).</li>
+<li><b>Ordem:</b> posição na gaveta e no agrupamento por motivo (10, 20, 30...).</li>
+<li><b>Justificativa:</b> ligada, o técnico precisa escrever o porquê ao escolher o motivo.</li>
+<li><b>Ativo:</b> desligado, o motivo some das escolhas, mas o histórico continua.</li>
+<li><b>Salvar</b> a linha (cada linha salva sozinha).</li>
+<li><b>Usos</b> e <b>Desativar</b> (motivo já usado não é excluído, só desativado) ou <b>Excluir</b> (motivo nunca usado).</li>
+<li><b>Novo motivo:</b> preencha a última linha.</li>
+<li><b>Criar.</b></li>
+</ol>
+<p><b>Motivos que vêm instalados:</b> Aguardando usuário, Aguardando fornecedor, Aguardando aprovação (sem justificativa obrigatória), Aguardando peça / compra e Agendado.</p>
+<h3>8.1 Como o tempo é registrado</h3>
+<ul>
+<li>Cada vez que o chamado entra em Pendente, abre-se um <b>período</b> com motivo, justificativa, quem colocou, retorno previsto e o início. Trocar o motivo fecha um período e abre outro.</li>
+<li>Ao sair de Pendente (Retomar, solução, outra tela), o período é encerrado.</li>
+<li>Se o chamado ficar pendente por outra tela (formulário do GLPI, regra, coletor de e-mail), o período é aberto como <b>Sem motivo informado</b>.</li>
+<li>A justificativa também vira <b>acompanhamento</b> no chamado (privado, se marcado).</li>
+</ul>
+<h3>8.2 Com o plugin moreticket</h3>
+<p>Se o <b>moreticket</b> estiver ativo com "usar espera" ligado, um aviso azul aparece no cadastro: os motivos passam a ser os <b>tipos de espera</b> dele (Configurar → Listas suspensas → Tipos de espera) e a espera é gravada por ele, com a data de retorno (obrigatória se ele assim exigir). O cadastro da Central fica guardado, mas não é usado. A Central envia ao moreticket tudo o que ele exige, para que a troca para Pendente não seja desfeita.</p>

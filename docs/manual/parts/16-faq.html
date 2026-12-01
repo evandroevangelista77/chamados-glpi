@@ -1,0 +1,25 @@
+<!--faq|15. Perguntas frequentes-->
+<h4>O painel mostra menos chamados do que a busca do GLPI.</h4>
+<p>Confira a <b>Situação</b> (o padrão é "Em aberto (todos)", que esconde solucionados e fechados), o <b>Período</b> e os <b>Mais filtros</b> (o número ao lado diz quantos estão ligados). Use <b>Limpar filtros</b>. O painel também respeita as <b>entidades ativas</b>: troque de área com subáreas para ver tudo.</p>
+<h4>Apareceu "Mostrando os 3000 chamados atualizados mais recentemente".</h4>
+<p>O filtro trouxe mais de 3.000 chamados. Use Situação, Período ou Cliente para reduzir; o relatório também sai com no máximo 3.000.</p>
+<h4>Cliquei num link do e-mail e abriu o formulário antigo.</h4>
+<p>Você abriu "Abrir no GLPI" para aquele chamado há menos de 30 minutos, ou o link tinha parâmetros (ex.: <code>&amp;forcetab=</code>). Abra a ficha pelo painel e o desvio volta a valer. Também pode ser que o desvio "Abrir um chamado leva à ficha" esteja desligado.</p>
+<h4>O prazo diz "Vence em 4 h úteis", mas faltam 2 dias.</h4>
+<p>Está certo: com calendário, o prazo conta só o <b>expediente</b> (e desconta feriados e pendências). Fora do horário aparece "(fora do expediente)". O cálculo de cada chamado está em <b>⋯ (Mais ações) → Detalhes do SLA</b>.</p>
+<h4>O prazo não respeita o calendário do cliente.</h4>
+<p>Peça a quem configura para abrir o <b>Diagnóstico de SLA</b> (cap. 10): ele aponta fuso errado, nível de SLA com outro calendário, entidade sem calendário ou cache desatualizado, corrige e recalcula os chamados.</p>
+<h4>Pus em Pendente e voltou para Em atendimento.</h4>
+<p>Com o plugin moreticket ativo, a troca para Pendente precisa do tipo de espera (e às vezes da data de retorno). Use o botão <b>Pendente</b> da ficha, que envia tudo o que o moreticket exige.</p>
+<h4>Não vejo o botão Assumir.</h4>
+<p>Você já é técnico do chamado, ele não está aberto, ou o seu perfil não tem "Ser responsável".</p>
+<h4>Não vejo a aba Solução.</h4>
+<p>Só aparece com o chamado aberto e para quem pode solucionar (normalmente o técnico atribuído). Assuma primeiro.</p>
+<h4>Escolhi colunas e o colega não vê as mesmas.</h4>
+<p>As colunas são de cada pessoa. Para todos, quem configura marca "Usar também como padrão..." ao aplicar; vale para quem ainda não escolheu as suas.</p>
+<h4>Os campos adicionais não aparecem.</h4>
+<p>O plugin Fields precisa estar ativo, o bloco ligado a Chamado e o seu perfil com direito de leitura no bloco. Para editar, direito de escrita.</p>
+<h4>O PDF do atendimento não traz um acompanhamento.</h4>
+<p>Itens <b>privados</b> nunca entram no PDF, que é feito para o cliente.</p>
+<h4>Quero o formulário do GLPI de vez.</h4>
+<p>Quem configura desliga os desvios em Configuração. Para um chamado só: ⋯ (Mais ações) → Abrir no GLPI.</p>

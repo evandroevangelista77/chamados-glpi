@@ -1,0 +1,71 @@
+<!--novo|7. Novo chamado-->
+<p>A tela de abertura guia em três passos (quatro, com campos adicionais) e, com a Central de Ajuda ativa, mostra artigos que podem resolver sem chamado. Ao abrir, você vai direto para a ficha do chamado criado.</p>
+<div class="note"><b>Onde fica:</b> botão <b>Novo chamado</b> no painel; o botão "+" / "Criar chamado" do GLPI (com a configuração padrão); ou o atalho <b>Abrir chamado</b> do Portal OAK. Precisa do direito de <b>criar chamado</b>.</div>
+[[flow:Descreva>Classifique>Quem está envolvido>Campos adicionais>Conferir o resumo>Abrir chamado>Ficha do chamado]]
+
+<h3>7.1 Passo 1 — Descreva o problema</h3>
+[[fig:novo-1|Novo chamado: o passo 1 e o resumo à direita.]]
+<ol>
+<li><b>Voltar ao painel</b> (sem gravar nada).</li>
+<li><b>Formulário completo do GLPI:</b> para vários requerentes, fornecedor, itens, data de abertura retroativa e outros campos menos usados.</li>
+<li><b>Passo 1 — Descreva o problema</b> ("Um bom título e os detalhes certos encurtam o atendimento").</li>
+<li><b>Título</b> (obrigatório): aparece na fila e nos e-mails. Exemplo: "Impressora do financeiro não imprime desde ontem".</li>
+<li><b>Contador</b> 0/250 caracteres.</li>
+<li><b>Dicas</b> do que escrever: <b>Desde quando</b>, <b>Quem é afetado</b>, <b>Mensagem de erro</b>, <b>O que já tentou</b>.</li>
+<li><b>Descrição</b> (obrigatória), com o editor do GLPI: formatação, listas e imagens coladas (<kbd>Ctrl</kbd>+<kbd>V</kbd> de um print).</li>
+<li><b>Arquivos:</b> arraste e solte, ou <b>Escolher arquivos</b> (até 2 MB cada, conforme o GLPI).</li>
+<li><b>Resumo do chamado:</b> título, entidade, tipo, categoria, prioridade e requerente, atualizados enquanto você preenche. Fica parado ao rolar a página.</li>
+<li><b>Antes de abrir:</b> a lista do que falta — Título, Descrição e Categoria (recomendada) —, que vai ficando verde.</li>
+<li><b>Abrir chamado.</b></li>
+<li><b>Ctrl + Enter</b> também envia; "SLA e regras do GLPI são aplicados ao abrir".</li>
+</ol>
+<div class="tip"><b>Título bom</b> = o quê + onde + desde quando. "Erro" ou "Ajuda" não ajudam ninguém a priorizar.</div>
+
+<h3>7.2 Passos 2 e 3 — Classifique e diga quem está envolvido</h3>
+[[fig:novo-2|Passos 2 e 3 preenchidos: incidente, categoria de impressora, urgência Alta.]]
+<ol>
+<li><b>Passo 2 — Classifique</b> ("Define a fila, a prioridade e o prazo (SLA) do atendimento").</li>
+<li><b>Incidente</b> (algo parou ou está falhando) — marcado com o ✓.</li>
+<li><b>Requisição</b> (pedido de serviço, acesso ou instalação).</li>
+<li><b>Entidade (cliente)</b> (obrigatória; só aparece se você tem mais de uma).</li>
+<li><b>Categoria</b> (recomendada): a lista muda conforme o tipo e a entidade. Aqui, HARDWARE &gt; IMPRESSORAS &gt; INDISPONÍVEL.</li>
+<li><b>Urgência</b> (quão rápido precisa): Muito baixa a Muito alta.</li>
+<li><b>Impacto</b> (quantos são afetados).</li>
+<li><b>Prioridade calculada</b> ao vivo pela matriz urgência × impacto do GLPI (aqui, Alta).</li>
+<li><b>Origem</b> (Helpdesk, e-mail, telefone...).</li>
+<li><b>Localização.</b></li>
+<li><b>i</b> e <b>+</b> ao lado das listas: detalhes do item e cadastro de um valor novo (se o seu perfil pode).</li>
+<li><b>Resumo</b> atualizado: categoria e prioridade novas.</li>
+<li><b>Antes de abrir</b> todo verde: Título, Descrição, Categoria.</li>
+<li><b>Passo 3 — Quem está envolvido.</b></li>
+<li><b>Requerente</b> (obrigatório): você, por padrão. Troque para abrir em nome de outra pessoa.</li>
+<li><b>Observador</b> (opcional): quem acompanha.</li>
+<li><b>Técnico</b> (opcional; só para quem pode atribuir). Quem só pode "ser responsável" vê a chave "Eu mesmo vou atender este chamado".</li>
+<li><b>Grupo técnico</b> (opcional; só para quem pode atribuir).</li>
+</ol>
+<div class="note"><b>Vários requerentes, fornecedor ou itens vinculados?</b> Use o Formulário completo do GLPI, ou inclua depois na ficha (Pessoas, Itens e anexos).</div>
+
+<h3>7.3 Passo 4 — Campos adicionais</h3>
+[[fig:novo-3|Passo 4: os campos adicionais do plugin Fields.]]
+<ol>
+<li><b>Nota</b> do passo 3 (vários requerentes, fornecedor ou itens: formulário completo ou depois, na ficha).</li>
+<li><b>Passo 4 — Campos adicionais:</b> "informações que a sua empresa pede em todo chamado (os marcados com * são obrigatórios)". Só aparece se houver blocos do Fields editáveis para chamados.</li>
+<li><b>Bloco</b> do Fields.</li>
+<li><b>Seção</b> do bloco.</li>
+<li><b>Campo de texto.</b></li>
+<li><b>Lista</b> com i e +.</li>
+<li><b>Sim / Não.</b></li>
+<li><b>Data</b> com calendário.</li>
+<li><b>Abrir chamado</b>, sempre visível na lateral.</li>
+</ol>
+
+<h3>7.4 O que acontece ao abrir</h3>
+<ol>
+<li>O chamado é gravado pelo próprio GLPI, com o <b>modelo de chamado</b> da categoria (os campos obrigatórios do modelo valem), as <b>regras de negócio</b>, o <b>SLA</b> e as <b>notificações</b>.</li>
+<li>Você vai para a <b>ficha</b> do chamado novo.</li>
+<li>Se o GLPI recusar (campo obrigatório do modelo ou do Fields, por exemplo), a tela volta com a mensagem e <b>tudo o que você escreveu</b> (o rascunho é guardado).</li>
+</ol>
+<div class="warn"><b>Erros comuns:</b> (1) Sem categoria: o chamado nasce sem fila nem SLA certos — escolha a categoria. (2) Urgência "Muito alta" para tudo: a prioridade perde o sentido para a equipe. (3) Anexo maior que o limite do GLPI: é recusado.</div>
+
+<h3>7.5 Artigos sugeridos e o assistente</h3>
+<p>Com a <b>Central de Ajuda</b> ativa, aparece abaixo do resumo o cartão <b>Talvez já tenha resposta</b>: ao escolher a categoria e enquanto você escreve o título e a descrição, ele mostra artigos da base que podem resolver sem chamado, com a ilustração do caso. Tem também <b>Perguntar ao assistente</b> (abre o assistente OAK numa janela, já com a categoria ou o título; no fim, "continuar o chamado" volta ao formulário sem perder nada) e <b>Pesquisar na base</b>. Sem a Central de Ajuda, o cartão não aparece — como nas imagens acima, capturadas com ela desligada.</p>

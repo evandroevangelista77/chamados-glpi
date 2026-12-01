@@ -1,0 +1,24 @@
+<!--producao|13. Instalação e produção (GLPI 11.0.4)-->
+<p>A Central funciona no GLPI <b>11</b> e no <b>12</b>. A produção da OAK está no GLPI <b>11.0.4</b>; o laboratório tem o GLPI 12 (telas deste manual) e um GLPI 11 de teste.</p>
+<h3>13.1 O que a instalação faz</h3>
+<ul>
+<li>Cria o direito <code>plugin_chamados</code> (administrador = tudo; demais perfis da interface padrão = Ler) e a aba Central de Chamados em Perfis.</li>
+<li>Cria só duas tabelas, para os motivos de pendência (<code>glpi_plugin_chamados_pendingreasons</code>) e os períodos pendentes (<code>glpi_plugin_chamados_pendings</code>), com 5 motivos padrão. Os chamados continuam nas tabelas do GLPI.</li>
+<li>Guarda as configurações e as colunas de cada pessoa na configuração do GLPI (<code>plugin:chamados</code>).</li>
+<li>Liga os desvios das telas nativas (lista, formulário, criar).</li>
+</ul>
+<h3>13.2 Diferenças entre GLPI 11 e 12</h3>
+<table><thead><tr><th>Ponto</th><th>GLPI 11 (produção)</th><th>GLPI 12</th></tr></thead><tbody>
+<tr><td>OLA em "Campos do chamado"</td><td>Editável (OLA de 1º atendimento e de solução).</td><td>Só leitura: as OLAs ficam em outra tabela; edite em "Todos os campos no GLPI".</td></tr>
+<tr><td>Restante</td><td colspan="2">Igual nas duas versões.</td></tr>
+</tbody></table>
+<h3>13.3 Antes de ligar na produção</h3>
+<ol>
+<li>Conferir na aba de Perfis quem fica com <b>Ler</b> e quem com <b>Configuração</b>.</li>
+<li>Abrir o <b>Diagnóstico de SLA</b> e corrigir os pontos críticos (fuso, calendário dos níveis, entidades sem calendário).</li>
+<li>Rever os <b>motivos de pendência</b> (ou confirmar o uso do moreticket).</li>
+<li>Definir as <b>colunas padrão</b> e o <b>agrupamento padrão</b> do painel.</li>
+<li>Rever os <b>grupos dos campos adicionais</b> e os 3 campos do resumo (os padrões já seguem o bloco da produção: Atendimento, Parceiro, Equipamentos, Fechamento).</li>
+<li>Se quiser ligar aos poucos, deixar desligados os desvios e divulgar o menu Assistência → Central de Chamados.</li>
+</ol>
+<div class="tip"><b>Desligar é imediato:</b> desmarcar os desvios em Configuração (ou desativar o plugin) devolve as telas nativas a todos, sem perda de dados: tudo foi gravado no próprio GLPI.</div>

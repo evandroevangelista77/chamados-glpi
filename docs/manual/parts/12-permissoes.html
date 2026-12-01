@@ -1,0 +1,16 @@
+<!--permissoes|11. Permissões: quem vê e quem faz o quê-->
+<p>A Central não tem permissões próprias de chamado. Ela pergunta ao GLPI, chamado a chamado, o que você pode fazer, e só mostra os botões que vão funcionar.</p>
+<table><thead><tr><th>O que aparece</th><th>Depende de (direito do GLPI)</th></tr></thead><tbody>
+<tr><td>Painel, ficha, colunas, relatórios</td><td><b>Central de Chamados → Ler</b> + ver o chamado (Chamados: ver meus / do grupo / todos). O painel mostra só os chamados que o seu perfil enxerga e só das entidades ativas.</td></tr>
+<tr><td>Configuração, Diagnóstico de SLA, motivos, colunas para todos</td><td><b>Central de Chamados → Configuração</b>.</td></tr>
+<tr><td>Novo chamado</td><td>Chamados → <b>Criar</b>.</td></tr>
+<tr><td>Assumir / Atribuir a mim</td><td>Chamados → <b>Ser responsável</b> (o chamado precisa estar aberto e você ainda não pode ser o técnico).</td></tr>
+<tr><td>Técnico e grupo no Novo chamado; papel Técnico em Pessoas</td><td>Chamados → <b>Atribuir</b>. Só com "Ser responsável", aparece "Eu mesmo vou atender este chamado".</td></tr>
+<tr><td>Aba Acompanhamento</td><td>Acompanhamentos → adicionar (em todos os chamados, nos meus, ou nos do grupo).</td></tr>
+<tr><td>Aba Tarefa</td><td>Tarefas → adicionar, com o chamado aberto.</td></tr>
+<tr><td>Aba Solução e botão Solucionar</td><td>Poder solucionar o chamado (técnico atribuído ou direito amplo), com o chamado aberto.</td></tr>
+<tr><td>Pendente, Retomar, Editar (classificação, campos, pessoas, itens)</td><td>Chamados → <b>Atualizar</b>. Chamado fechado não se edita.</td></tr>
+<tr><td>Campos adicionais (Fields) editáveis</td><td>Direito de escrita no bloco do Fields para o seu perfil.</td></tr>
+<tr><td>Acompanhamentos e tarefas privados</td><td>Ver privados. Quem não tem não vê esses itens na linha do tempo, nas contagens nem no PDF.</td></tr>
+</tbody></table>
+<div class="warn"><b>Mensagens de recusa:</b> se o GLPI recusar uma gravação (falta de direito, campo obrigatório, regra), a ficha mostra o motivo no topo ("Você não pode alterar este chamado.", "O GLPI não aceitou a solução.") e nada é gravado pela metade.</div>

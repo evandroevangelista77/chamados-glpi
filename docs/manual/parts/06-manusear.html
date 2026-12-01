@@ -1,0 +1,378 @@
+<!--manusear|6. Como manusear o chamado (a ficha)-->
+<p>A <b>ficha</b> é onde o chamado é atendido. Ela junta numa tela só o que no GLPI fica espalhado em abas: o que foi pedido, quanto tempo resta, quem está envolvido, o que já foi feito e a caixa para responder. A ficha foi redesenhada na versão 0.11: um cabeçalho de uma linha, a resposta recolhida até você clicar nela, os avisos num só botão e uma lateral em abas. Este capítulo segue a ordem real do atendimento, um print para cada passo:</p>
+[[flow:Abrir a ficha>Ler>Assumir>Responder>Pendente e Retomar>Classificar e completar>Solucionar>PDF do atendimento>Fechado]]
+<div class="note"><b>Como chegar à ficha:</b> no painel, clique no <b>título</b> do chamado (ou na linha e depois em <b>Abrir ficha</b>); num e-mail do GLPI, clique no link do chamado; ou digite <code>/plugins/chamados/front/ficha.php?id=N</code>. Os links antigos <code>ticket.form.php?id=N</code> também abrem a ficha.</div>
+<div class="note"><b>Tudo o que você grava na ficha passa pelo GLPI:</b> as regras de negócio, o SLA, as notificações por e-mail, o histórico e as permissões valem exatamente como no formulário nativo. Depois de cada ação, a ficha recarrega e mostra no topo uma mensagem verde (deu certo) ou vermelha (o GLPI recusou, com o motivo).</div>
+
+<h3>6.1 O ciclo de vida do chamado</h3>
+[[flow:Novo>Em atendimento>Pendente>Em atendimento>Solucionado>Fechado]]
+<table><thead><tr><th>Status</th><th>Quando</th><th>Como chega lá pela ficha</th><th>SLA</th></tr></thead><tbody>
+<tr><td><span class="pill" style="--c:#22c55e">Novo</span></td><td>Acabou de ser aberto; ninguém assumiu.</td><td>Novo chamado, e-mail, formulário, Portal.</td><td>Conta (prazo para assumir e para solucionar).</td></tr>
+<tr><td><span class="pill" style="--c:#3b82f6">Em atendimento</span></td><td>Há técnico ou grupo trabalhando.</td><td><b>Assumir</b>, atribuir alguém, ou <b>Retomar</b> um pendente.</td><td>Conta.</td></tr>
+<tr><td><span class="pill" style="--c:#6366f1">Planejado</span></td><td>Há trabalho agendado.</td><td>Classificação → Status <b>Planejado</b>.</td><td>Conta.</td></tr>
+<tr><td><span class="pill" style="--c:#f59e0b">Pendente</span></td><td>Espera alguém de fora: usuário, fornecedor, aprovação, peça, data agendada.</td><td><b>⋯ → Pôr em pendente</b>, "Depois de enviar: Aguardar…" ou Classificação → Pendente.</td><td><b>Para de contar.</b></td></tr>
+<tr><td><span class="pill" style="--c:#14b8a6">Solucionado</span></td><td>A solução foi registrada; o requerente pode aprovar ou recusar.</td><td>Aba <b>Solução</b> → Enviar.</td><td>Para.</td></tr>
+<tr><td><span class="pill" style="--c:#64748b">Fechado</span></td><td>O requerente aprovou, ou o GLPI fechou sozinho depois do prazo da entidade.</td><td>Automático.</td><td>—</td></tr>
+</tbody></table>
+<div class="warn"><b>Reabrir:</b> se o requerente <b>recusa a solução</b> (ou responde um chamado solucionado), o GLPI volta o chamado para Em atendimento e ele reaparece na fila. Chamado <b>Fechado</b> não se edita nem se reabre: abra um chamado novo citando o número antigo.</div>
+
+<h3>6.2 Passo 1 — Ler a ficha: o mapa da tela</h3>
+[[fig:ficha-visao|A ficha do chamado #1088, com todas as áreas numeradas.]]
+<ol>
+<li><b>Título:</b> o número (em cinza) e o título do chamado.</li>
+<li><b>Status</b> em pílula. No pendente vira "Pendente · motivo" e serve de botão para trocar o motivo.</li>
+<li><b>Técnico:</b> avatar e nome de quem atende (ou o grupo, com o ícone de grupo; "+1" quando há mais de um). Sem ninguém: "? ninguém assumiu" em âmbar.</li>
+<li><b>Prazo:</b> "Vence em 6 h úteis", laranja a partir de 75% do prazo, vermelho "Atrasado…" quando estoura, ou "sem prazo". Clique para os detalhes do SLA (6.12).</li>
+<li><b>Avisos:</b> o sininho com a quantidade ("2 avisos"). Clique para a lista (6.3). Âmbar quando algum aviso pede ação.</li>
+<li><b>Ação principal:</b> no máximo duas — <b>Assumir</b> (quando você ainda não é técnico), <b>Solucionar</b>, <b>Retomar</b> (no pendente) ou <b>PDF do atendimento</b> (solucionados e fechados).</li>
+<li><b>⋯ (Mais ações):</b> pendente, editar título e prazos, PDF, SLA, outros chamados do requerente, abrir no GLPI (6.12).</li>
+<li><b>Descrição:</b> quem abriu, quando, e o texto completo com imagens. Logo abaixo, quando há arquivos, a faixa <b>Anexos do chamado</b> e, no cabeçalho, o atalho "N anexos" e o botão <b>Ajuda</b> (cap. <a href="#ajuda-ficha">6A</a>).</li>
+<li><b>Caixa de resposta recolhida:</b> "Escreva um acompanhamento…". Clique para abrir (6.4). Quando ninguém respondeu ainda, ela diz "Ninguém respondeu ainda. Escreva o primeiro retorno ao requerente…".</li>
+<li><b>Tarefa:</b> abre a caixa já na aba Tarefa (6.5).</li>
+<li><b>Linha do tempo</b> (6.8).</li>
+<li><b>Filtros</b> da linha do tempo (Tudo, Acompanhamentos, Mudanças...).</li>
+<li><b>Aba Detalhes</b> (aberta por padrão) (6.9).</li>
+<li><b>Aba Pessoas</b>, com a quantidade.</li>
+<li><b>Aba Itens</b> (itens e anexos), com a quantidade quando houver.</li>
+<li><b>Aba Campos</b> (campos adicionais do plugin Fields). No pendente aparece também a aba <b>Pendência</b>.</li>
+<li><b>Editar</b> da aba aberta.</li>
+<li><b>Mais detalhes:</b> abre o resto dos dados do chamado.</li>
+</ol>
+<div class="note"><b>Tela estreita?</b> Em janelas pequenas (ou no celular) a lateral desce para baixo da linha do tempo; as abas e os botões são os mesmos.</div>
+
+<h3>6.3 Passo 2 — Ver os avisos e assumir o chamado</h3>
+[[flow:Abrir a ficha>Clicar em Avisos>Assumir (ou Atribuir a mim)>Mensagem "Você assumiu o chamado"]]
+[[fig:ficha-assumir|Chamado #1074: sem técnico, sem resposta e com o prazo estourado.]]
+<ol>
+<li><b>Assumir</b> (botão azul). Só aparece se o chamado está aberto, você pode ser responsável e ainda não é técnico dele.</li>
+<li><b>"ninguém assumiu"</b> no lugar do técnico.</li>
+<li><b>Prazo estourado:</b> "Atrasado 49 d 4 h" em vermelho.</li>
+<li><b>3 avisos</b> (âmbar): há coisas pedindo ação.</li>
+<li><b>Caixa de resposta</b> com o convite "Ninguém respondeu ainda. Escreva o primeiro retorno ao requerente…".</li>
+<li><b>Solucionar</b>, a segunda ação.</li>
+</ol>
+[[fig:ficha-avisos|A gaveta Avisos do chamado.]]
+<ol>
+<li><b>Ninguém respondeu ainda:</b> o requerente aguarda um primeiro retorno desde a abertura.</li>
+<li><b>Responder:</b> fecha a gaveta, abre a caixa de resposta e põe o cursor no texto.</li>
+<li><b>Ninguém assumiu:</b> o chamado não tem técnico nem grupo.</li>
+<li><b>Assumir:</b> o mesmo do topo.</li>
+<li><b>Sem categoria:</b> definir a categoria ajuda nos relatórios e nas regras de SLA.</li>
+<li><b>Definir:</b> abre o painel Classificação.</li>
+</ol>
+<table><thead><tr><th>Aviso</th><th>Quando aparece</th><th>Botão</th></tr></thead><tbody>
+<tr><td>Ninguém respondeu ainda</td><td>Chamado aberto sem nenhum acompanhamento ou tarefa.</td><td>Responder</td></tr>
+<tr><td>Ninguém assumiu</td><td>Sem técnico e sem grupo técnico.</td><td>Assumir</td></tr>
+<tr><td>Sem categoria</td><td>Chamado aberto sem categoria.</td><td>Definir</td></tr>
+<tr><td>Requerente tem N outro(s) em aberto</td><td>A mesma pessoa tem outros chamados abertos (pode ser o mesmo problema se repetindo).</td><td>Ver (lista dos últimos 30)</td></tr>
+<tr><td>Escalonado</td><td>Há escalonamento aberto no plugin Escalations (aparece também a pílula vermelha no cabeçalho).</td><td>—</td></tr>
+</tbody></table>
+[[fig:ficha-aba-pessoas|A aba Pessoas: Atribuir a mim e Acompanhar.]]
+<ol>
+<li><b>Aba Pessoas.</b></li>
+<li><b>Requerente</b> ("Ninguém" quando o chamado veio sem requerente).</li>
+<li><b>Técnico.</b> A linha de observador só aparece quando há observador.</li>
+<li><b>Atribuir a mim:</b> o mesmo que Assumir.</li>
+<li><b>Acompanhar:</b> põe você como <b>observador</b> (recebe as notificações sem virar responsável).</li>
+<li><b>Editar:</b> abre o painel Pessoas (6.10).</li>
+</ol>
+<p><b>O que acontece ao clicar em Assumir:</b> você entra como <b>técnico</b>; o GLPI passa o status para <b>Em atendimento</b> (se estava Novo), registra a hora (que conta para o prazo de 1º atendimento) e notifica quem deve ser notificado. A ficha recarrega com "Você assumiu o chamado.", o seu nome aparece no cabeçalho e o botão Assumir some.</p>
+<div class="warn"><b>Erros comuns:</b> (1) "Não vejo Assumir": você já é técnico, o chamado não está aberto ou o perfil não tem "Ser responsável". (2) Usar Acompanhar achando que assumiu: observador não é responsável e o chamado continua "ninguém assumiu".</div>
+
+<h3>6.4 Passo 3 — Responder ao requerente (acompanhamento)</h3>
+[[flow:Clicar na caixa recolhida>Aba Acompanhamento>Resposta rápida ou texto>Privado? Depois de enviar?>Enviar>Aparece na linha do tempo]]
+[[fig:resp-1|A caixa de resposta aberta, aba Acompanhamento.]]
+<ol>
+<li><b>Acompanhamento:</b> mensagem para o requerente (ele recebe por e-mail, salvo se privada).</li>
+<li><b>Tarefa:</b> registro interno do trabalho, com duração (6.5).</li>
+<li><b>Solução:</b> encerra o atendimento (6.11). Só aparece para quem pode solucionar e com o chamado aberto.</li>
+<li><b>× (Fechar):</b> recolhe a caixa de novo.</li>
+<li><b>Respostas rápidas:</b> textos prontos. Os que têm o ícone de modelo vêm dos <b>modelos do GLPI</b> (de acompanhamento, de tarefa ou de solução, da entidade do chamado); os outros são sugestões fixas.</li>
+<li><b>Recebido</b>, <b>Pedir detalhes</b>, <b>Pedir teste</b>, <b>Em andamento</b>: clique para inserir o texto.</li>
+<li><b>Texto</b> da resposta (obrigatório, salvo quando há anexo).</li>
+<li><b>Anexos</b> (clipe): os arquivos vão junto com a resposta — print, planilha, PDF, log. Também dá para <b>arrastar o arquivo sobre a caixa</b> (ela abre sozinha se estiver fechada) ou <b>colar um print</b> (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>V</kbd>) no texto.</li>
+<li><b>Arraste e solte</b> os arquivos na área, ou <b>Escolher arquivos</b> (pode escolher vários). Cada arquivo sobe na hora e aparece com o nome e uma barra; o × tira antes de enviar.</li>
+<li><b>Privado (só a equipe vê):</b> o requerente não vê e não recebe por e-mail.</li>
+<li><b>Depois de enviar:</b> "manter status" ou <b>Aguardar: (motivo)</b> — envia e já põe em Pendente (6.6).</li>
+<li><b>Ctrl + Enter envia</b> (no Mac, também <kbd>⌘</kbd>+<kbd>Enter</kbd>).</li>
+<li><b>Enviar.</b> A mensagem confirma quantos anexos entraram ("Acompanhamento registrado com 2 anexos.").</li>
+</ol>
+[[fig:resp-2|Resposta rápida "Pedir detalhes" inserida e "Aguardar: Aguardando usuário" escolhido.]]
+<ol>
+<li><b>Pedir detalhes</b> clicado.</li>
+<li><b>Texto inserido.</b> Quando o chamado tem requerente, começa com "Olá (primeiro nome),"; sem requerente, "Olá,". Edite à vontade antes de enviar. Clicar em outra resposta rápida <b>acrescenta</b> o texto no fim, não substitui.</li>
+<li><b>Aguardar: Aguardando usuário:</b> ao enviar, o chamado vai para Pendente com esse motivo (a mensagem vale como justificativa). As opções são "manter status" e uma "Aguardar: …" para cada motivo de pendência ativo.</li>
+<li><b>Enviar:</b> o acompanhamento entra na linha do tempo e o requerente é notificado. Mensagem: "Acompanhamento registrado e chamado pendente (Aguardando usuário)."</li>
+</ol>
+<table><thead><tr><th>Resposta rápida</th><th>Texto inserido (resumo)</th><th>Quando usar</th></tr></thead><tbody>
+<tr><td>Recebido</td><td>"Olá X, recebemos seu chamado e já estamos analisando. Retornamos em breve."</td><td>Primeiro contato.</td></tr>
+<tr><td>Pedir detalhes</td><td>"… pode enviar um print da tela e o horário em que aconteceu?"</td><td>Falta informação. Combine com Aguardar: Aguardando usuário.</td></tr>
+<tr><td>Pedir teste</td><td>"… aplicamos um ajuste. Pode testar novamente e confirmar…?"</td><td>Antes de solucionar.</td></tr>
+<tr><td>Em andamento</td><td>"… seguimos trabalhando… A próxima atualização sai até o fim do dia."</td><td>Chamado longo, para o requerente não ficar sem notícia.</td></tr>
+</tbody></table>
+<div class="tip"><b>Anexos na resposta:</b> valem nas três abas (Acompanhamento, Tarefa e Solução). Se você mandar só o arquivo, sem texto, a ficha escreve "Segue anexo." (ou "Seguem N anexos."). Os arquivos viram documentos do chamado: aparecem na linha do tempo (filtro <b>Documentos</b>) e na aba <b>Itens</b>. Num acompanhamento <b>privado</b>, o requerente não recebe o e-mail, mas o documento fica no chamado. Os limites de tamanho e de tipo de arquivo são os do GLPI.</div>
+<div class="warn"><b>Erros comuns:</b> (1) Escrever algo interno sem marcar <b>Privado</b> — o cliente recebe por e-mail. (2) Enviar texto vazio: a ficha recusa ("Escreva o acompanhamento antes de enviar."). (3) Escolher "Aguardar" num chamado que depende da equipe: o SLA para indevidamente.</div>
+
+<h3>6.5 Passo 4 — Registrar o trabalho (tarefa)</h3>
+[[flow:Tarefa (na caixa recolhida ou na aba)>Resposta rápida>Duração>Feita ou A fazer>Enviar]]
+[[fig:resp-tarefa|Aba Tarefa, com Análise inicial, 30 min e Feita.]]
+<ol>
+<li><b>Tarefa</b> selecionada.</li>
+<li><b>Análise inicial</b> (ou <b>Contato com o requerente</b>, <b>Encaminhado</b>): modelos para começar o texto.</li>
+<li><b>Texto</b> da tarefa: o que foi feito e o próximo passo.</li>
+<li><b>Anexos</b> da tarefa (ex.: o print do erro, o log, o protocolo do fornecedor).</li>
+<li><b>Privado:</b> tarefa só para a equipe.</li>
+<li><b>Duração:</b> 15, 30, 45 min, 1 h, 1 h 30, 2, 3, 4 ou 8 h. Soma no "Tempo das tarefas" do chamado e nos relatórios.</li>
+<li><b>Situação:</b> <b>Feita</b> (já realizada) ou <b>A fazer</b> (pendência interna).</li>
+<li><b>Enviar.</b></li>
+</ol>
+<div class="tip"><b>Acompanhamento ou tarefa?</b> Falou com o cliente → acompanhamento. Trabalhou no problema → tarefa com a duração. A tarefa só aparece com o chamado aberto e para quem pode criar tarefas.</div>
+
+<h3>6.6 Passo 5 — Pôr em Pendente</h3>
+<p>Use Pendente quando o chamado <b>depende de alguém de fora da equipe</b>. Enquanto pendente, <b>o SLA para de contar</b>.</p>
+[[flow:⋯ Mais ações>Pôr em pendente>Motivo>Justificativa>Retorno previsto>Marcar como pendente]]
+[[fig:ficha-mais|O menu ⋯ (Mais ações).]]
+<ol>
+<li><b>⋯</b> (Mais ações).</li>
+<li><b>Pôr em pendente</b> (no pendente vira <b>Trocar motivo da pendência</b>).</li>
+<li><b>Editar título, descrição e prazos</b> (6.10).</li>
+<li><b>Gerar PDF do chamado:</b> baixa o PDF do atendimento a qualquer momento (só baixa, não anexa).</li>
+<li><b>Detalhes do SLA</b> (6.12).</li>
+<li><b>Outros chamados do requerente (N)</b>, quando houver.</li>
+<li><b>Abrir no GLPI:</b> o formulário nativo (6.15).</li>
+<li><b>Voltar ao painel.</b></li>
+</ol>
+[[fig:ficha-pend|Gaveta "Pôr o chamado em pendente", preenchida (sem salvar).]]
+<ol>
+<li><b>Aviso:</b> o SLA para enquanto estiver pendente; o motivo e a justificativa entram como acompanhamento no chamado. (Com o plugin moreticket, o aviso diz que a espera é registrada por ele.)</li>
+<li><b>Motivo:</b> clique num cartão (aqui, <b>Aguardando fornecedor</b>, com borda acesa). Os marcados "pede justificativa" exigem o texto.</li>
+<li><b>Justificativa:</b> o que falta, de quem e até quando.</li>
+<li><b>Retorno previsto</b> (opcional): data e hora em que se espera a resposta. No painel, passada a data, a célula fica vermelha ("retorno vencido").</li>
+<li><b>Privado:</b> o acompanhamento da pendência fica só para a equipe.</li>
+<li><b>Marcar como pendente:</b> grava. A ficha recarrega com "Chamado pendente: Aguardando fornecedor."</li>
+</ol>
+<p><b>Três caminhos para pendenciar:</b> (a) <b>⋯ → Pôr em pendente</b> (acima); (b) na resposta, <b>Depois de enviar: Aguardar: (motivo)</b>; (c) na <b>Classificação</b>, status Pendente (6.10).</p>
+<div class="warn"><b>Erros comuns:</b> (1) Motivo que "pede justificativa" sem texto: a ficha recusa. (2) Retorno previsto no passado: o campo não aceita datas anteriores a agora. (3) Pendenciar porque "vou ver amanhã": isso não é pendência — o SLA não deve parar.</div>
+
+<h3>6.7 Passo 6 — Acompanhar, trocar o motivo e retomar</h3>
+[[flow:Pílula Pendente>Trocar motivo (se mudou)>Resposta chegou>Retomar]]
+[[fig:ficha-pendente|Chamado #1097 pendente, com a aba Pendência aberta.]]
+<ol>
+<li><b>Pílula "Pendente · Aguardando usuário":</b> clique para trocar o motivo.</li>
+<li><b>Retomar:</b> volta para <b>Em atendimento</b> e o SLA volta a contar. Use quando a resposta chegar.</li>
+<li><b>⋯</b>: aqui também está <b>Trocar motivo da pendência</b>.</li>
+<li><b>1 aviso</b> (ex.: o requerente tem outros chamados em aberto).</li>
+<li><b>Aba Pendência:</b> só aparece em chamados que já tiveram pendência.</li>
+<li><b>Trocar motivo.</b></li>
+<li><b>Tempo total em cada motivo</b> (ex.: Aguardando usuário 1 d 2 h; Aguardando fornecedor 5 h 31 min; Sem motivo informado 2 d 17 h).</li>
+<li><b>Períodos:</b> quantos houve.</li>
+<li><b>Período atual</b> (selo "atual"): de → agora, duração, quem colocou, justificativa e, quando houver, o retorno previsto.</li>
+<li><b>Filtros</b> da linha do tempo (Tudo, Acompanhamentos, Tarefas, Mudanças).</li>
+<li><b>Tarefa "A fazer"</b> com a duração prevista.</li>
+</ol>
+[[fig:ficha-trocar|Gaveta "Trocar motivo da pendência".]]
+<ol>
+<li><b>Aviso:</b> o chamado já está pendente (com o motivo atual); trocar fecha o período anterior, que fica registrado.</li>
+<li><b>Novo motivo.</b></li>
+<li><b>Justificativa</b> da troca.</li>
+<li><b>Retorno previsto.</b></li>
+<li><b>Privado.</b></li>
+<li><b>Trocar motivo.</b></li>
+</ol>
+<div class="note"><b>Responder um pendente não tira de Pendente.</b> Depois da resposta do fornecedor ou do usuário, clique em <b>Retomar</b>. Se o chamado for posto em Pendente por outra tela (formulário do GLPI, regra, e-mail), a Central registra o período como "Sem motivo informado" — escolha o motivo pela pílula.</div>
+
+<h3>6.8 A linha do tempo</h3>
+[[fig:ficha-tl|Linha do tempo do #1097, com tarefas, acompanhamentos e mudanças.]]
+<ol>
+<li><b>Tudo:</b> todos os itens, com a quantidade.</li>
+<li><b>Acompanhamentos:</b> só as mensagens.</li>
+<li><b>Tarefas:</b> só as tarefas. (Há também <b>Soluções</b> e <b>Documentos</b> quando existirem.)</li>
+<li><b>Mudanças:</b> só as trocas de status e de técnico.</li>
+<li><b>Dia:</b> Hoje, Ontem ou "quinta, 26/11/2026". Do mais recente para o mais antigo.</li>
+<li><b>Cartão</b> com avatar, nome, tipo (TAREFA, ACOMPANHAMENTO, SOLUÇÃO), quando e o texto.</li>
+<li><b>A fazer</b> (âmbar): tarefa ainda não realizada.</li>
+<li><b>Duração</b> da tarefa (45 min).</li>
+<li><b>Feita</b> (verde).</li>
+<li><b>Mudança</b> (linha fina, do histórico do GLPI): "mudou o status de Em atendimento para Pendente", "atribuiu o chamado a…", "retirou … do atendimento". No fim de tudo, "… abriu o chamado por Helpdesk".</li>
+<li><b>Aba Pendência</b>, ao lado, com os períodos.</li>
+</ol>
+<p>Itens <b>privados</b> ficam com fundo diferente e o selo "privado"; quem não pode ver privados não os vê. Soluções e aprovações aparecem como cartão com a situação (Aguardando, Aprovada, Recusada).</p>
+
+<h3>6.9 A aba Detalhes</h3>
+[[fig:ficha-aba-detalhes|Aba Detalhes com "Mais detalhes" aberto.]]
+<ol>
+<li><b>Aba Detalhes</b> (aberta por padrão).</li>
+<li><b>Editar:</b> abre o painel <b>Classificação</b> (6.10).</li>
+<li><b>O essencial:</b> requerente, categoria…</li>
+<li>…<b>prioridade</b> (com a bolinha de cor), origem e entidade.</li>
+<li><b>Mais detalhes:</b> abre o resto.</li>
+<li><b>Tipo</b>, urgência · impacto, localização, aberto em, 1º atendimento até…</li>
+<li>…<b>prazo de solução</b>…</li>
+<li>…<b>SLA</b> (e OLA, solucionado em, fechado em, ID externo, tempo gasto e etiquetas, quando houver)…</li>
+<li>…e <b>última atualização</b>.</li>
+<li><b>Editar título, descrição e prazos:</b> abre o painel Campos do chamado (6.10).</li>
+</ol>
+
+<h3>6.10 Passo 7 — Classificar, corrigir pessoas e completar o cadastro</h3>
+<p>Cada <b>Editar</b> abre um <b>painel lateral</b> que desliza da direita. Nada é gravado sem o botão de salvar do painel; feche com o × ou <kbd>Esc</kbd>.</p>
+[[flow:Detalhes → Editar>Tipo e categoria>Urgência e impacto>Conferir a prioridade>Salvar classificação]]
+[[fig:ficha-class|Painel Classificação.]]
+<ol>
+<li><b>Status</b> em botões: Novo, Em atendimento, Planejado, Pendente.</li>
+<li><b>Tipo:</b> Incidente (algo parou ou está com defeito) ou Requisição (pedido de serviço ou acesso). Trocar o tipo troca a lista de categorias.</li>
+<li><b>Categoria:</b> as categorias da entidade do chamado para aquele tipo. Mudar a categoria pode mudar o SLA e o grupo (regras do GLPI).</li>
+<li><b>Urgência</b> (quão rápido precisa): M. baixa a M. alta.</li>
+<li><b>Impacto</b> (quantos são afetados).</li>
+<li><b>Prioridade</b> recalculada <b>ao vivo</b> pela matriz urgência × impacto do GLPI enquanto você clica.</li>
+<li><b>"ajustada à mão":</b> a prioridade gravada é diferente da matriz.</li>
+<li><b>Ajustar prioridade manualmente:</b> abre a lista para escolher outra prioridade; sem isso, o GLPI recalcula pela matriz.</li>
+<li><b>Salvar classificação.</b></li>
+<li><b>Fechar</b> sem salvar.</li>
+</ol>
+[[fig:ficha-class-pend|Classificação com o status Pendente escolhido: o motivo aparece na hora.]]
+<ol>
+<li><b>Pendente</b> clicado.</li>
+<li><b>Motivo da pendência:</b> o bloco aparece dentro do painel.</li>
+<li><b>Motivos</b> em cartões.</li>
+<li><b>Justificativa</b> ("Obrigatório" quando o motivo pede).</li>
+<li><b>Retorno previsto</b> (opcional).</li>
+</ol>
+[[flow:Pessoas → Editar>Papel>Pessoa ou grupo>Adicionar (ou × para retirar)]]
+[[fig:ficha-pessoas|Painel Pessoas do chamado.]]
+<ol>
+<li><b>Explicação:</b> retire com o × ao lado do nome ou adicione alguém abaixo.</li>
+<li><b>Requerentes.</b></li>
+<li><b>Técnicos</b> ("você" quando é você).</li>
+<li><b>×:</b> retira a pessoa ou o grupo. Técnicos: só quem pode atribuir, ou você mesmo.</li>
+<li><b>Observadores</b> ("Ninguém" quando não há).</li>
+<li><b>Papel:</b> Requerente, Observador (padrão) ou Técnico (Técnico só para quem pode atribuir).</li>
+<li><b>Pessoa.</b></li>
+<li><b>ou grupo:</b> os grupos da entidade do chamado.</li>
+<li><b>Adicionar.</b></li>
+</ol>
+<div class="tip"><b>Transferir para outra equipe:</b> Papel <b>Técnico</b> → grupo da outra equipe → Adicionar; depois retire o seu nome ou grupo com o ×. Registre o porquê num acompanhamento privado.</div>
+[[fig:ficha-campos|Painel Campos do chamado (⋯ → Editar título, descrição e prazos).]]
+<ol>
+<li><b>Explicação:</b> grava pelo GLPI (regras, SLA, notificações e histórico continuam valendo).</li>
+<li><b>Título.</b></li>
+<li><b>Descrição</b>, com o editor do GLPI (negrito, itálico, cores, listas, imagens).</li>
+<li><b>Entidade</b> (só se você tem mais de uma): mudar <b>leva o chamado para outro cliente</b>.</li>
+<li><b>Origem.</b></li>
+<li><b>Localização.</b></li>
+<li><b>SLA de 1º atendimento.</b></li>
+<li><b>SLA de solução.</b></li>
+<li><b>OLA:</b> editável no GLPI 11; no GLPI 12 aparece só para leitura ("se editam em Todos os campos no GLPI").</li>
+<li><b>1º atendimento até:</b> à mão só quando não há SLA ("sem SLA: ajuste à mão"); com SLA fica bloqueado ("definido pelo SLA").</li>
+<li><b>Prazo de solução:</b> idem.</li>
+</ol>
+<p>No fim do painel (rolando), <b>Todos os campos no GLPI</b> abre o formulário nativo e <b>Salvar campos</b> grava.</p>
+[[flow:Aba Itens>Adicionar ou Gerenciar>Tipo de item>Buscar>Escolher>Vincular>Anexar arquivos]]
+[[fig:ficha-itens|Painel Itens e anexos, buscando um computador.]]
+<ol>
+<li><b>Itens vinculados:</b> os que já estão ligados, cada um com × para desvincular.</li>
+<li><b>Tipo de item:</b> Computador, Impressora, Software, Telefone... (os tipos que o GLPI permite em chamados e que você pode ver).</li>
+<li><b>Buscar:</b> digite parte do nome ou do número.</li>
+<li><b>Resultado:</b> "1 encontrado(s): escolha..." — escolha na lista (até 50 resultados).</li>
+<li><b>Vincular.</b></li>
+<li><b>Anexos:</b> os documentos do chamado, cada um com × para retirar.</li>
+<li><b>Arraste e solte</b> arquivos aqui ou <b>Escolher arquivos</b>.</li>
+<li><b>Anexar ao chamado.</b></li>
+</ol>
+<p>A <b>aba Itens</b> mostra até 4 itens e 4 anexos ("e mais N") e o link <b>Adicionar</b> (ou <b>Gerenciar</b>, quando já há algo), que abre este painel.</p>
+
+<h3>6.11 Campos adicionais (aba Campos)</h3>
+[[fig:ficha-aba-campos|Aba Campos com os campos adicionais do #1088.]]
+<ol>
+<li><b>Aba Campos</b> (só aparece quando o chamado tem blocos do plugin Fields).</li>
+<li><b>Resumo</b> de até 3 valores (definidos em Configuração) e <b>preenchidos / total</b> (11/12).</li>
+<li><b>Nome do bloco</b> do Fields.</li>
+<li><b>Editar:</b> abre o painel com o editor do próprio Fields (só para quem tem escrita no bloco).</li>
+<li><b>Grupo</b> ("Contexto do cliente"): os cabeçalhos do Fields ou os grupos da Configuração (padrão da produção: Atendimento, Parceiro, Equipamentos, Fechamento).</li>
+<li><b>Campo e valor</b>; os vazios ficam discretos e os obrigatórios têm <b>*</b>.</li>
+<li><b>Sim/Não</b> em selo verde.</li>
+<li><b>Outro grupo</b> ("Agenda e evidências"), com links clicáveis e textos longos.</li>
+</ol>
+[[fig:ficha-xf-editar|Painel de edição dos campos adicionais (sem salvar).]]
+<ol>
+<li><b>Título</b> = nome do bloco.</li>
+<li><b>Seção</b> do Fields.</li>
+<li><b>Campo de texto.</b></li>
+<li><b>Lista</b> com <b>i</b> (detalhes do item) e <b>+</b> (cadastrar novo valor, se você pode).</li>
+<li><b>Sim / Não.</b></li>
+<li><b>Data</b> com calendário.</li>
+<li><b>Link</b> com "Exibir".</li>
+</ol>
+<p>No fim do painel há o botão de salvar. Os campos <b>obrigatórios</b> são conferidos ao salvar; faltando algum, o Fields recusa e diz qual.</p>
+
+<h3>6.12 Detalhes do SLA</h3>
+[[fig:ficha-sla|Gaveta SLA do chamado #1074 (clique no prazo do cabeçalho ou ⋯ → Detalhes do SLA).]]
+<ol>
+<li><b>Aberto em.</b></li>
+<li><b>Tempo para assumir</b> (prazo de 1º atendimento).</li>
+<li><b>Prazo de solução</b> (vermelho quando vencido).</li>
+<li><b>Situação:</b> "Atrasado 49 d 4 h", "Vence em…", "No prazo", "Fora do prazo" ou "Sem SLA".</li>
+<li><b>Solucionado em.</b></li>
+<li><b>Tempo pendente</b> (somado).</li>
+<li><b>SLA</b> aplicado ou "Nenhum (prazo manual)".</li>
+<li><b>Conta em:</b> "horas úteis · (calendário)" ou "24×7 (sem calendário)".</li>
+<li><b>Prazo consumido</b> (descontando fora do expediente e pendências), em barra e % — pode passar de 100%.</li>
+</ol>
+
+<h3>6.13 Passo 8 — Solucionar</h3>
+[[flow:Solucionar>Resposta rápida ou modelo>Enviar>Solucionado>Baixar PDF do atendimento>Fechado (requerente aprova)]]
+[[fig:resp-solucao|Aba Solução com a resposta rápida "Resolvido".]]
+<ol>
+<li><b>Solução</b> selecionada. O botão <b>Solucionar</b> do cabeçalho abre a caixa direto aqui.</li>
+<li><b>Resolvido</b> (ou <b>Orientação</b>, <b>Sem retorno</b>, ou um modelo de solução do GLPI).</li>
+<li><b>Texto</b> da solução: o que foi feito. É o que o requerente lê para aprovar.</li>
+<li><b>Anexos</b> da solução (ex.: o relatório final, o termo de entrega).</li>
+<li><b>Aviso:</b> o chamado passa para <b>Solucionado</b> e o requerente é convidado a aprovar. Na aba Solução não há "Privado" nem "Depois de enviar".</li>
+<li><b>Enviar.</b></li>
+</ol>
+<p><b>O que acontece depois:</b> a ficha recarrega com "Solução registrada. O chamado foi para Solucionado." e aparece <b>uma vez</b> o aviso <b>"Chamado solucionado. Quer o relatório do atendimento para enviar ao cliente?"</b> com <b>Baixar PDF do atendimento</b> (com a opção da Configuração ligada, o PDF também fica anexado ao chamado). O <b>fechamento</b> é do GLPI: quando o requerente aprova, ou automaticamente depois do prazo da entidade.</p>
+[[fig:ficha-solucionado|Chamado solucionado: PDF do atendimento no cabeçalho.]]
+<ol>
+<li><b>PDF do atendimento:</b> a ação principal em solucionados e fechados.</li>
+<li><b>Status Solucionado.</b></li>
+<li><b>Técnico</b> (aqui, o grupo OTC, com o ícone de grupo).</li>
+<li><b>Caixa de resposta:</b> num solucionado só há Acompanhamento (sem tarefa nem solução nova).</li>
+<li><b>Cartão da solução</b> com a situação da aprovação ("Aguardando").</li>
+<li><b>Soluções:</b> filtro da linha do tempo.</li>
+</ol>
+<div class="warn"><b>Antes de solucionar, confira:</b> categoria certa, tarefas lançadas com o tempo, campos adicionais obrigatórios preenchidos (ex.: grupo Fechamento) e os anexos que o cliente precisa.</div>
+
+<h3>6.14 PDF do atendimento</h3>
+[[fig:pdf-ficha|PDF do atendimento do #1088: capa, resumo, pessoas, descrição, linha do tempo e campos adicionais.]]
+<ul>
+<li><b>Onde:</b> ⋯ → Gerar PDF do chamado (qualquer status); botão <b>PDF do atendimento</b> em solucionados e fechados; aviso logo depois de solucionar.</li>
+<li><b>Arquivo:</b> <code>chamado-N-AAAAMMDD-HHMMSS.pdf</code>, A4.</li>
+<li><b>Capa:</b> logo da OAK, "Relatório de Atendimento", número, título, status, cliente e data de abertura.</li>
+<li><b>Seções:</b> 1. Resumo e prazos do SLA (cumprido ou não, tempos); 2. Pessoas envolvidas; 3. Descrição; 4. Linha do tempo <b>sem os itens privados</b>; 5. Campos adicionais agrupados; pendências; itens e anexos; encerramento (solução, quem solucionou e fechou) e etiquetas.</li>
+<li><b>Todas as páginas:</b> faixa com o logo e "Chamado #N · status"; rodapé com data, usuário, Confidencial e "Página x de y".</li>
+</ul>
+
+<h3>6.15 Abrir no GLPI (formulário nativo)</h3>
+[[fig:nativo|O formulário nativo aberto por "Abrir no GLPI", com a faixa de volta.]]
+<ol>
+<li><b>Faixa "Você está no formulário nativo do GLPI".</b></li>
+<li><b>Voltar à ficha.</b></li>
+<li><b>Abas nativas</b>: Aprovações, Custos, Projetos, Problemas, Mudanças, Histórico completo... — o que a ficha não cobre.</li>
+<li><b>Salvar</b> do GLPI.</li>
+</ol>
+<p>O formulário nativo fica valendo por <b>30 minutos</b> para aquele chamado: salvar no GLPI volta para o formulário nativo, não para a ficha. Abrir a ficha de novo zera esse prazo.</p>
+
+<h3>6.16 Receitas do atendimento</h3>
+<table><thead><tr><th>Situação</th><th>Faça assim</th></tr></thead><tbody>
+<tr><td><b>Chamado sem técnico</b></td><td>Painel → indicador <b>Sem técnico</b> → abra o mais antigo → <b>Assumir</b> (ou Pessoas → Editar → papel Técnico → grupo certo → Adicionar). Mande um acompanhamento <b>Recebido</b>.</td></tr>
+<tr><td><b>Primeiro contato</b></td><td>Assumir → aba Acompanhamento → <b>Recebido</b> → Enviar. O aviso "Ninguém respondeu ainda" some.</td></tr>
+<tr><td><b>Falta informação do usuário</b></td><td>Acompanhamento → <b>Pedir detalhes</b> → Depois de enviar: <b>Aguardar: Aguardando usuário</b> → Enviar. Quando ele responder: <b>Retomar</b>.</td></tr>
+<tr><td><b>Aguardando fornecedor</b></td><td>Tarefa privada com o protocolo → <b>⋯ → Pôr em pendente</b> → Aguardando fornecedor → justificativa ("protocolo 123, prometido para 05/12") → retorno previsto → Marcar como pendente. Cobre pelo painel (coluna Pendência).</td></tr>
+<tr><td><b>SLA estourando</b></td><td>Painel → Agrupar por <b>Prazo (SLA)</b> → grupo <b>Vencem hoje</b>. Na ficha, prazo laranja/vermelho no cabeçalho → Detalhes do SLA. Se depende de terceiro, pendencie; se não, escale ao coordenador. Escalonados mostram a pílula vermelha "Escalonado".</td></tr>
+<tr><td><b>Chamado na fila errada</b></td><td>Detalhes → Editar → categoria certa → Salvar classificação. Pessoas → Editar → grupo técnico certo → retire o seu. Acompanhamento privado explicando.</td></tr>
+<tr><td><b>Mesmo problema de novo</b></td><td>Avisos → <b>Requerente tem N outro(s) em aberto</b> → Ver. Cite os números num acompanhamento privado.</td></tr>
+<tr><td><b>Registrar o trabalho feito</b></td><td>Aba Tarefa → Análise inicial → Duração 30 min → Feita → Enviar.</td></tr>
+<tr><td><b>Resolver e mandar relatório ao cliente</b></td><td>Solucionar → Resolvido → Enviar → <b>Baixar PDF do atendimento</b>.</td></tr>
+<tr><td><b>Usuário não responde</b></td><td>Depois das tentativas (acompanhamentos), Solucionar → <b>Sem retorno</b> → Enviar.</td></tr>
+<tr><td><b>Cliente diz que não resolveu</b></td><td>Solucionado: o requerente recusa a solução (ou responde) e o GLPI volta para Em atendimento. Fechado: abra um chamado novo citando o número antigo.</td></tr>
+<tr><td><b>Algo que a ficha não faz</b></td><td>⋯ → <b>Abrir no GLPI</b>.</td></tr>
+</tbody></table>

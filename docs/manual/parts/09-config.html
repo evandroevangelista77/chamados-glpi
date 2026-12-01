@@ -1,0 +1,17 @@
+<!--config|9. Configuração-->
+<p>Define quais telas nativas passam a abrir a Central, o agrupamento padrão, o PDF do atendimento e os campos adicionais.</p>
+<div class="note"><b>Onde fica:</b> Painel → <b>Configuração</b> (direito Configuração).</div>
+[[fig:config|Configuração da Central de Chamados.]]
+<ol>
+<li><b>Lista de chamados abre o painel:</b> Assistência → Chamados leva ao painel. A busca nativa continua em "Visão clássica", nas buscas salvas e nos links com filtros.</li>
+<li><b>Abrir um chamado leva à ficha:</b> links <code>ticket.form.php?id=N</code>, inclusive os dos e-mails, abrem a ficha. "Abrir no GLPI" abre o nativo por 30 minutos.</li>
+<li><b>Abrir chamado leva ao "Novo chamado":</b> o botão de criar chamado do GLPI abre a tela da Central. Links com parâmetros (vindos de um computador, de um modelo...) seguem no nativo.</li>
+<li><b>Anexar o PDF do atendimento ao chamado</b> (desligado por padrão): ao baixar o PDF no aviso pós-solução, ele também fica como documento do chamado. O "Gerar PDF" do menu Mais só baixa.</li>
+<li><b>Faixa "Voltar à ficha" no formulário nativo.</b></li>
+<li><b>Agrupamento padrão do painel:</b> Status, Prazo (SLA), Prioridade, Técnico ou Motivo de pendência.</li>
+<li><b>Colunas padrão do painel:</b> mostra as atuais. Para mudar: painel → Colunas → escolha → marque "Usar também como padrão" → Aplicar.</li>
+<li><b>Campos adicionais (plugin Fields):</b> a explicação de como a ficha agrupa os campos.</li>
+<li><b>Grupos:</b> uma linha por grupo, no formato <code>Nome: campo1, campo2</code> (os nomes internos dos campos do Fields ou os rótulos). Campos fora dos grupos vão para "Outros". Vale para blocos sem cabeçalhos no Fields.</li>
+</ol>
+<p>Rolando a página: <b>Campos no resumo</b> (até 3 campos, separados por vírgula, que aparecem com o bloco recolhido) e <b>Salvar</b>. Mais abaixo, o cartão <b>Motivos de pendência</b> (cap. 8).</p>
+<div class="note"><b>Interface simplificada</b> (Self-Service) nunca é desviada, com qualquer configuração.</div>

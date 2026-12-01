@@ -1,0 +1,45 @@
+<!--colunas|4. Colunas: escolher o que aparece-->
+<p>Cada pessoa monta a sua tabela: escolhe quais informações aparecem em cada chamado e em que ordem. O título (com o número) fica sempre na primeira coluna, parado à esquerda quando a tabela rola para o lado.</p>
+<div class="note"><b>Onde fica:</b> botão <b>Colunas</b>, acima da Tabela principal, à direita.</div>
+<h3>4.0 Passo a passo: montar a sua tabela</h3>
+[[flow:Colunas>Tirar o que não usa (×)>Ordenar (arrastar ou setas)>Procurar e marcar o que falta>Aplicar]]
+<ol>
+<li>No painel, clique em <b>Colunas</b> (acima da tabela, à direita). O número no botão é quantas colunas você usa hoje.</li>
+<li>A gaveta <b>Colunas da tabela</b> abre à direita.</li>
+<li>Arrume a lista de cima (as colunas na tela) e marque as novas na lista de baixo.</li>
+<li>Clique em <b>Aplicar</b>. O painel recarrega com as colunas novas, mantendo os filtros.</li>
+</ol>
+[[fig:colunas-1|Gaveta Colunas da tabela: a lista das colunas na tela.]]
+<ol>
+<li><b>Explicação:</b> a escolha vale para você; o Excel e o PDF "da tela" saem com as mesmas colunas.</li>
+<li><b>Na tela, nesta ordem:</b> de cima para baixo = da esquerda para a direita na tabela (depois do título, que é fixo).</li>
+<li><b>Alça (⋮⋮):</b> segure e <b>arraste</b> a linha para cima ou para baixo.</li>
+<li><b>Setas ↑ ↓:</b> sobem ou descem uma posição (o mesmo que arrastar, mais preciso).</li>
+<li><b>× vermelho:</b> tira a coluna da tela. Ela continua disponível na lista de baixo, desmarcada.</li>
+<li><b>Campo adicional na tela</b> (aqui, Contrato e Sistema afetado, do plugin Fields): entram e saem como qualquer outra coluna.</li>
+<li><b>Adicionar informações:</b> o campo <b>Procurar campo</b> filtra a lista de baixo pelo nome ou pela descrição.</li>
+<li><b>Grupos de campos</b> (Pessoas, Situação, Prazos e SLA, Classificação, Datas, Atendimento, Campos adicionais), com caixas de marcar. Marcado = na tela.</li>
+</ol>
+[[fig:colunas-2|Procurando "contrato": o campo adicional, o padrão para todos e Aplicar.]]
+<ol>
+<li><b>Procurar campo:</b> digitado "contrato", a lista mostra só o que combina.</li>
+<li><b>Campos adicionais (plugin Fields):</b> o grupo dos campos do Fields que o seu perfil pode ver.</li>
+<li><b>Caixa marcada:</b> o campo está na tela. Embaixo do nome, o bloco do Fields de onde ele vem ("Bloco Demo Dados do atendimento").</li>
+<li><b>Usar também como padrão de quem ainda não escolheu as colunas</b> (só para quem tem Configuração): a sua escolha vira o padrão da equipe.</li>
+<li><b>Aplicar:</b> grava e recarrega o painel.</li>
+<li><b>Voltar ao padrão:</b> apaga a sua escolha e volta ao padrão da equipe (só aparece depois que você personalizou).</li>
+</ol>
+<div class="warn"><b>Erros comuns:</b> (1) marcar a caixa e fechar a gaveta sem <b>Aplicar</b> — nada muda. (2) Escolher 20 colunas e estranhar o PDF miúdo: o PDF divide a largura da página entre as colunas. (3) Procurar um campo do Fields que o seu perfil não pode ver: ele não aparece na lista.</div>
+<h3>4.1 Os campos disponíveis</h3>
+<table><thead><tr><th>Grupo</th><th>Campos</th></tr></thead><tbody>
+<tr><td>Pessoas</td><td>Requerente, Grupo requerente, Técnico, Grupo técnico, Fornecedor, Observadores, Aberto por, Última alteração por.</td></tr>
+<tr><td>Situação</td><td>Status, Pendência (motivo, desde quando e retorno; só aparece quando há pendentes), Prioridade, Urgência, Impacto, Tipo, Aprovação.</td></tr>
+<tr><td>Prazos e SLA</td><td>SLA (barra), Prazo (o que falta ou o atraso), Prazo de atendimento (TTO, vermelho se estourou), SLA de solução, SLA de atendimento, Idade, Tempo em espera.</td></tr>
+<tr><td>Classificação</td><td>Entidade, Categoria, Origem, Localização, ID externo.</td></tr>
+<tr><td>Datas</td><td>Aberto em, Atualizado, Assumido em, Solucionado em, Fechado em, Tempo até a solução.</td></tr>
+<tr><td>Atendimento</td><td>Acompanhamentos, Tarefas, Tempo das tarefas, Anexos, Itens associados, Último acompanhamento, Solução, Satisfação, Descrição.</td></tr>
+<tr><td>Campos adicionais <small>(plugin Fields)</small></td><td>Todos os campos dos blocos de chamado que o seu perfil pode ver (ex.: Contrato, Sistema afetado, Parceiro).</td></tr>
+</tbody></table>
+<p>O padrão de quem nunca escolheu é: <b>Requerente, Técnico, Status, Pendência, Prioridade, SLA, Prazo, Atualizado</b> — ou o padrão definido por quem configura.</p>
+<div class="tip"><b>Muitas colunas?</b> A tabela ganha rolagem para o lado e o título fica parado à esquerda. O Excel e o PDF "da tela" saem com as mesmas colunas, na mesma ordem.</div>
+<div class="note"><b>A escolha é sua:</b> fica guardada para o seu usuário e vale em qualquer computador. Não muda a tela dos colegas, a não ser que quem configura marque "usar também como padrão" — e mesmo assim só para quem ainda não escolheu as próprias colunas.</div>

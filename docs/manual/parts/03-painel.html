@@ -1,0 +1,176 @@
+<!--painel|3. Painel: a fila de chamados-->
+<p>O painel é a tela de trabalho do dia. Ele mostra <b>quantos</b> chamados há em cada situação, deixa <b>filtrar</b> a fila por qualquer critério e lista os chamados na <b>Tabela principal</b>, já ordenados pelo que vence primeiro. Daqui você abre a ficha de qualquer chamado, escolhe as colunas e extrai relatórios.</p>
+<div class="note"><b>Onde fica:</b> menu <b>Assistência → Central de Chamados</b>, ou <b>Assistência → Chamados</b> (com a configuração padrão abre o mesmo painel), ou o cartão "Central de Chamados" no Portal OAK. Endereço: <code>/plugins/chamados/front/painel.php</code>.</div>
+
+<h3>3.1 Conhecer a tela</h3>
+[[fig:painel-1|O topo do painel: título, botões, os 8 indicadores e a linha de filtros.]]
+<ol>
+<li><b>Migalha e título.</b> "CHAMADOS · Central de Chamados", com a frase de ajuda: clique num indicador para ver a lista e numa linha para o resumo do chamado.</li>
+<li><b>Novo chamado</b> (botão azul): abre a tela de abertura guiada (cap. 7). Só aparece para quem pode criar chamados.</li>
+<li><b>Visão clássica:</b> abre a lista nativa do GLPI (<code>front/ticket.php?nativo=1</code>), com a busca avançada, buscas salvas e ações em massa de sempre. Use quando precisar de algo que o painel não tem (ex.: ação em massa).</li>
+<li><b>Diagnóstico de SLA:</b> só para quem tem o direito Configuração (cap. 10).</li>
+<li><b>Configuração:</b> só para quem tem o direito Configuração (cap. 9).</li>
+<li><b>Em aberto:</b> todos os chamados não encerrados (novos, em atendimento, planejados e pendentes).</li>
+<li><b>Novos:</b> ninguém começou ainda ("aguardando início").</li>
+<li><b>Em atendimento:</b> atribuídos e em andamento; a linha de apoio diz quantos estão <i>planejados</i>.</li>
+<li><b>Pendentes:</b> esperando alguém de fora; a linha de apoio traz o <b>tempo médio pendente</b> e o <b>motivo mais comum</b> (ex.: "média 18 h 28 min · Aguardando fornecedor").</li>
+<li><b>Atrasados (SLA):</b> abertos que já passaram do prazo de solução, com o <b>% dos abertos</b>. Borda vermelha.</li>
+<li><b>Sem técnico:</b> abertos sem pessoa <b>nem</b> grupo técnico. É a fila que ninguém está olhando.</li>
+<li><b>Meus chamados:</b> abertos em que <b>você</b> é técnico.</li>
+<li><b>Solucionados:</b> solucionados nos últimos 30 dias (aguardando o fechamento) e quantos foram fechados no mesmo período.</li>
+<li><b>Filtros</b> (3.3): Buscar, Situação, Período, Data de referência, Técnico, Grupo, Categoria e Agrupar por.</li>
+<li><b>Filtrar:</b> aplica os filtros e recarrega a tela.</li>
+<li><b>Mais filtros:</b> abre a segunda linha de filtros (3.4).</li>
+</ol>
+<div class="note"><b>Os 8 números obedecem aos filtros.</b> Filtrou um técnico, um grupo, um cliente ou um período? Os indicadores passam a contar só aquele recorte. Para voltar aos números gerais, use <b>Limpar filtros</b>.</div>
+<div class="tip"><b>O endereço guarda os filtros.</b> Depois de filtrar, a barra de endereço do navegador tem todos os filtros. Salve nos favoritos ("Meus atrasados", "Fila do grupo Infra") ou mande o link a um colega: ele abre a mesma visão (com os chamados que o perfil dele pode ver).</div>
+
+<h3>3.2 Passo a passo: ver os chamados por trás de um número</h3>
+[[flow:Clicar no indicador>Ler a gaveta>Abrir um chamado ou Ver na tabela]]
+<ol>
+<li>Clique em qualquer um dos 8 cartões (ex.: <b>Atrasados (SLA)</b>).</li>
+<li>A <b>gaveta</b> abre à direita com até 40 chamados daquele indicador.</li>
+<li>Clique num chamado da lista para abrir a <b>ficha</b>, ou em <b>Ver na tabela</b> para aplicar aquela situação ao filtro do painel e ver todos (sem o limite de 40), com paginação.</li>
+</ol>
+[[fig:painel-kpi|Gaveta do indicador Atrasados no SLA.]]
+<ol>
+<li><b>Título</b> da gaveta, com o ícone e a cor do indicador.</li>
+<li><b>Explicação</b> do que entra na lista ("Chamados em aberto que já passaram do prazo de solução").</li>
+<li><b>Chamado:</b> número e título. A borda colorida segue o status (vermelho quando atrasado). Clique para abrir a ficha.</li>
+<li><b>Linha de apoio:</b> status · entidade · prazo ("Atrasado 49 d 3 h").</li>
+<li><b>Prioridade</b> em selo colorido.</li>
+<li><b>Ver na tabela:</b> fecha a gaveta e filtra o painel por esta situação.</li>
+<li><b>Fechar</b> (×). Também fecha com <kbd>Esc</kbd> ou clicando fora da gaveta.</li>
+</ol>
+<div class="warn"><b>Erro comum:</b> achar que a gaveta mostra tudo. Ela traz no máximo 40 chamados, do mais recente para o mais antigo. Para a lista completa, use <b>Ver na tabela</b>.</div>
+
+<h3>3.3 Passo a passo: filtrar a fila</h3>
+[[flow:Escolher os filtros>Mais filtros (se precisar)>Filtrar>Conferir a linha Período>Limpar filtros]]
+[[fig:painel-filtros|Filtros com o período personalizado e "Mais filtros" aberto.]]
+<ol>
+<li><b>Buscar:</b> digite o <b>número</b> do chamado (ex.: 1088) ou parte do <b>título</b> (ex.: "impressora"). Não busca no texto da descrição.</li>
+<li><b>Situação:</b> Em aberto (todos) — o padrão —, Atrasados (SLA), Sem técnico, Atribuídos a mim, Novos, Em atendimento, Planejados, Pendentes, Solucionados (30 dias), Fechados (30 dias) ou <b>Todos</b> (inclui encerrados).</li>
+<li><b>Período:</b> <i>Qualquer data</i> (padrão); prontos — Hoje, Últimos 7 dias, Últimos 30 dias, Este mês, Mês passado, Últimos 3/6/12 meses, Este ano, Ano passado, Mais antigos que 30 dias / 90 dias / 6 meses / 1 ano —; o grupo <b>Mês</b> com cada um dos <b>últimos 24 meses</b> pelo nome ("Outubro de 2026"); e <b>Personalizado (de / até)</b>.</li>
+<li><b>De:</b> só aparece no Personalizado. Primeiro dia do período (inclusive).</li>
+<li><b>Até:</b> último dia do período (inclusive, até 23:59).</li>
+<li><b>Data de referência:</b> qual data do chamado o período usa — <b>Abertura</b> (padrão), <b>Última atualização</b>, <b>Solução</b>, <b>Fechamento</b> ou <b>Prazo de solução</b>.</li>
+<li><b>Técnico:</b> os técnicos que aparecem nos chamados.</li>
+<li><b>Grupo:</b> os grupos técnicos.</li>
+<li><b>Categoria:</b> as categorias ITIL em uso.</li>
+<li><b>Agrupar por:</b> Status (padrão), Prazo (SLA), Prioridade, Técnico ou Motivo de pendência (3.6).</li>
+<li><b>Filtrar:</b> aplica. A tela volta para a página 1.</li>
+<li><b>Mais filtros:</b> abre ou recolhe a segunda linha. Quando há filtros extras em uso, aparece um número ao lado (ex.: "Mais filtros 2") e a linha já abre aberta.</li>
+<li><b>Cliente / entidade:</b> a entidade escolhida <b>e todas as de baixo</b>.</li>
+<li><b>Requerente:</b> quem pediu.</li>
+<li><b>Origem:</b> por onde chegou (Helpdesk, e-mail, telefone, formulário...).</li>
+<li><b>Localização:</b> só aparece se houver localizações cadastradas.</li>
+<li><b>Prioridade:</b> Maior, Muito alta, Alta, Média, Baixa, Muito baixa.</li>
+<li><b>Tipo:</b> Incidente ou Requisição.</li>
+<li><b>Motivo de pendência:</b> só os pendentes com aquele motivo, ou "Sem motivo informado".</li>
+<li><b>Ordenar:</b> Mais urgentes primeiro (padrão), Mais antigos primeiro, Mais recentes primeiro, Atualizados há mais tempo.</li>
+<li><b>Limpar filtros:</b> volta tudo ao padrão (Em aberto, qualquer data, agrupado por status).</li>
+<li><b>Linha Período:</b> confirma o período aplicado e a data de referência ("de 01/11/2026 a 30/11/2026 · pela data de abertura"). <b>tirar</b> remove só o período e mantém os outros filtros.</li>
+</ol>
+<table><thead><tr><th>Quero ver...</th><th>Situação</th><th>Período / data de referência</th><th>Outros</th></tr></thead><tbody>
+<tr><td>Tudo o que abriu em outubro</td><td>Todos</td><td>Outubro de 2026 / Abertura</td><td>—</td></tr>
+<tr><td>O que foi solucionado na semana</td><td>Todos</td><td>Últimos 7 dias / Solução</td><td>—</td></tr>
+<tr><td>O que vence até sexta</td><td>Em aberto</td><td>Personalizado (hoje até sexta) / Prazo de solução</td><td>Agrupar por Prazo (SLA)</td></tr>
+<tr><td>O que está esquecido</td><td>Em aberto</td><td>Mais antigos que 30 dias / Última atualização</td><td>Ordenar: Atualizados há mais tempo</td></tr>
+<tr><td>A fila de um cliente</td><td>Em aberto</td><td>Qualquer data</td><td>Mais filtros → Cliente / entidade</td></tr>
+<tr><td>Pendências com fornecedor</td><td>Pendentes</td><td>Qualquer data</td><td>Mais filtros → Motivo: Aguardando fornecedor</td></tr>
+</tbody></table>
+<div class="warn"><b>Erros comuns:</b> (1) escolher um período e deixar a Situação em "Em aberto" — chamados encerrados no período não aparecem; use <b>Todos</b>. (2) Esquecer a Data de referência: "Mês passado" pela <i>Abertura</i> é diferente de "Mês passado" pela <i>Solução</i>. (3) Filtros esquecidos em "Mais filtros": olhe o número ao lado do botão.</div>
+<div class="note"><b>"Mais urgentes primeiro"</b> põe em cada grupo, nesta ordem: os atrasados; depois o prazo de solução mais próximo; depois a prioridade mais alta; por fim o que foi atualizado há mais tempo.</div>
+
+<h3>3.4 A Tabela principal</h3>
+[[fig:painel-tabela|A Tabela principal agrupada por status.]]
+<ol>
+<li><b>Contagem:</b> total de chamados do filtro e quais estão na tela ("65 chamados · exibindo 1 a 50"). São 50 por página.</li>
+<li><b>Colunas</b> (com o número de colunas em uso): escolher e ordenar as colunas (cap. 4).</li>
+<li><b>Extrair relatório:</b> Excel ou PDF (cap. 5).</li>
+<li><b>Grupo</b> (aqui, "Novo 50"): clique na seta para <b>recolher</b> ou abrir. O número é a quantidade do grupo no filtro.</li>
+<li><b>Número do chamado</b> em destaque, em letra grande (azul; vermelho quando atrasado).</li>
+<li><b>Título</b> do chamado. É um <b>link</b>: clicar nele abre direto a <b>ficha</b>.</li>
+<li><b>Subtítulo:</b> entidade e categoria. No pendente, entra também o motivo e a justificativa resumida.</li>
+<li><b>Requerente</b> com avatar (iniciais). Passe o mouse para ver o nome.</li>
+<li><b>Técnico:</b> o círculo tracejado com "?" quer dizer <b>sem técnico</b>.</li>
+<li><b>Status</b> em pílula colorida.</li>
+<li><b>Categoria.</b></li>
+<li><b>Prioridade:</b> cor cheia só em <b>Muito alta</b> e <b>Maior</b>; as demais, um ponto colorido.</li>
+<li><b>Mais colunas à direita</b> (SLA, Prazo, Atualizado e as demais escolhidas): a tabela <b>rola para o lado</b> e a coluna do título fica parada. </li>
+</ol>
+<p><b>Clique na linha, fora do título</b> (no avatar, no status, num espaço vazio) para abrir a <b>gaveta</b> com o resumo (3.7). <b>Clique no título</b> para ir direto à <b>ficha</b>; com <kbd>Ctrl</kbd> (Windows) ou <kbd>⌘</kbd> (Mac) + clique no título, a ficha abre em outra aba. No fim da tabela, a <b>paginação</b> (1, 2, 3...) mantém os filtros.</p>
+
+<h3>3.5 Prazo, SLA e pendência na tabela</h3>
+[[fig:painel-sla|Agrupado por Prazo (SLA), com a tabela rolada para a direita.]]
+<ol>
+<li><b>Grupo Atrasados</b> (vermelho), o primeiro quando se agrupa por Prazo (SLA).</li>
+<li><b>Número em vermelho</b> e borda vermelha: o chamado passou do prazo.</li>
+<li><b>SLA:</b> barra do prazo consumido — verde até 50%, amarelo até 75%, laranja até 100%, vermelho acima. Conta em <b>horas úteis</b> quando o SLA tem calendário.</li>
+<li><b>Prazo:</b> "Atrasado 49 d 3 h" (vermelho) ou "Vence em 6 h úteis". Fora do expediente aparece "(fora do expediente)".</li>
+<li><b>Atualizado:</b> há quanto tempo o chamado mudou ("há 15 d").</li>
+<li><b>Grupo Sem SLA:</b> chamados sem prazo de solução. "Sem SLA" aparece uma vez só na linha.</li>
+<li><b>Pendência:</b> motivo em pílula colorida e há quanto tempo ("há 1 d"). Clique para a gaveta da pendência (3.6).</li>
+<li><b>Retorno vencido:</b> em vermelho quando o retorno previsto já passou ("retorno vencido 30/11").</li>
+<li><b>Justificativa no subtítulo:</b> "Aguardando usuário: usuário falta validar".</li>
+<li><b>Prioridade Maior</b> em cor cheia.</li>
+<li><b>Sem SLA</b> na coluna Prazo.</li>
+</ol>
+<table><thead><tr><th>Agrupar por</th><th>Grupos, na ordem</th><th>Para quê</th></tr></thead><tbody>
+<tr><td>Status</td><td>Novo, Em atendimento, Planejado, Pendente, Solucionado, Fechado.</td><td>Visão geral da fila.</td></tr>
+<tr><td>Prazo (SLA)</td><td>Atrasados, Vencem hoje, Vencem nos próximos 7 dias, No prazo, Sem SLA, Encerrados.</td><td>Começo do dia: o que precisa sair hoje.</td></tr>
+<tr><td>Prioridade</td><td>Maior, Muito alta, Alta, Média, Baixa, Muito baixa.</td><td>Triagem.</td></tr>
+<tr><td>Técnico</td><td>"Sem técnico" primeiro e depois cada técnico em ordem alfabética.</td><td>Distribuir e equilibrar a carga.</td></tr>
+<tr><td>Motivo de pendência</td><td>Um grupo por motivo e, no fim, "Não pendentes".</td><td>Cobrar terceiros.</td></tr>
+</tbody></table>
+<p>A coluna <b>Pendência</b> só aparece quando há pendentes na página. Cores: <b>âmbar</b> a partir de 7 dias pendente; <b>vermelho</b> com 14 dias ou com o retorno previsto vencido.</p>
+
+<h3>3.6 Passo a passo: ver os detalhes de uma pendência</h3>
+[[flow:Clicar na célula Pendência>Ler motivo, retorno e justificativa>Abrir ficha]]
+[[fig:painel-pend|Gaveta da pendência do chamado #1091.]]
+<ol>
+<li><b>Título:</b> "Pendência · #1091" e, abaixo, o título do chamado.</li>
+<li><b>Motivo</b> em selo colorido.</li>
+<li><b>Pendente desde</b> e há quanto tempo ("há 10 h").</li>
+<li><b>Retorno previsto:</b> em vermelho com "vencido" quando a data passou — sinal para cobrar o fornecedor ou o usuário.</li>
+<li><b>Quem colocou</b> o chamado em pendente.</li>
+<li><b>Justificativa</b> completa.</li>
+<li><b>Histórico de pendências:</b> cada período, de → até, duração e justificativa.</li>
+<li><b>Abrir ficha:</b> para retomar, trocar o motivo ou responder.</li>
+</ol>
+
+<h3>3.7 Passo a passo: espiar um chamado sem sair do painel</h3>
+[[flow:Clicar na linha (fora do título)>Ler o resumo na gaveta>Abrir ficha (atender) ou Formulário do GLPI]]
+[[fig:painel-gaveta|Gaveta do chamado #1097 (pendente): o topo.]]
+<ol>
+<li><b>Cabeçalho:</b> número e título; a cor segue o status (vermelho se atrasado).</li>
+<li><b>Status</b> (no pendente, "Pendente · motivo").</li>
+<li><b>Prioridade.</b></li>
+<li><b>Fatos:</b> tipo, entidade, categoria, requerente, <b>técnico</b> ("Sem técnico" quando não há), aberto em.</li>
+<li><b>Prazo de solução</b> (vermelho se vencido; "—" sem SLA).</li>
+<li><b>Pendência</b> (só nos pendentes): motivo, pendente desde, retorno previsto, quem colocou.</li>
+<li><b>Justificativa</b> da pendência.</li>
+<li><b>Histórico de pendências.</b></li>
+<li><b>Descrição</b> (os primeiros 500 caracteres).</li>
+</ol>
+[[fig:painel-gaveta-2|Gaveta do chamado: o fim, com os botões.]]
+<ol>
+<li><b>Descrição.</b></li>
+<li><b>Último acompanhamento:</b> autor, quando e o texto (até 300 caracteres). Quando o chamado tem SLA, aparece antes a barra <b>SLA</b> com o que falta.</li>
+<li><b>Abrir ficha:</b> é aqui que se atende (cap. 6).</li>
+<li><b>Formulário do GLPI:</b> o formulário nativo.</li>
+<li><b>Fechar</b> (× ou <kbd>Esc</kbd>).</li>
+</ol>
+
+<h3>3.8 Passo a passo: acompanhar os pendentes</h3>
+[[flow:Indicador Pendentes>Por motivo>Clicar no motivo>Tabela filtrada]]
+[[fig:kpi-pend|Gaveta do indicador Pendentes.]]
+<ol>
+<li><b>Por motivo:</b> a explicação ("Clique num motivo para filtrar a tabela").</li>
+<li><b>Motivo:</b> nome, <b>tempo médio</b> pendente e o <b>mais antigo</b>. Clique para filtrar a tabela por esse motivo.</li>
+<li><b>Quantidade</b> de chamados no motivo.</li>
+<li><b>Chamados pendentes:</b> a lista (até 40) com status, entidade e prazo. Clique para abrir a ficha.</li>
+<li><b>Prioridade</b> de cada um.</li>
+<li><b>Ver na tabela:</b> filtra o painel por Pendentes.</li>
+</ol>
+<div class="tip"><b>Rotina de cobrança:</b> toda manhã, Agrupar por <b>Motivo de pendência</b> e olhe as células âmbar e vermelhas. Retorno vencido = ligar para quem deve a resposta.</div>

@@ -1,0 +1,64 @@
+<!--relatorio|5. Extrair relatório: Excel e PDF-->
+<p>O botão <b>Extrair relatório</b> gera um arquivo com <b>todos os chamados do filtro</b> (até 3.000), não só os 50 da página.</p>
+<h3>5.0 Passo a passo: tirar um relatório</h3>
+[[flow:Filtrar o painel>Extrair relatório>Formato>Período e situação>Baixar>Abrir o arquivo]]
+<ol>
+<li>No painel, filtre até ver o que você quer no relatório (técnico, grupo, cliente, categoria...).</li>
+<li>Clique em <b>Extrair relatório</b> (botão verde acima da tabela).</li>
+<li>Escolha o <b>formato</b>, o <b>período</b> e a <b>situação</b> na gaveta.</li>
+<li>Clique em <b>Baixar</b>. O navegador baixa o arquivo (<code>.xlsx</code> ou <code>.pdf</code>); com muitos chamados pode levar alguns segundos.</li>
+</ol>
+[[fig:extrair|A gaveta Extrair relatório (formato Excel).]]
+<ol>
+<li><b>Explicação:</b> saem <b>todos os chamados do filtro</b> (até 3.000), não só a página da tela.</li>
+<li><b>Excel</b> (padrão): as colunas da tela, na mesma ordem.</li>
+<li><b>Excel completo:</b> todas as colunas do catálogo, incluindo os campos adicionais (no laboratório, 54).</li>
+<li><b>PDF executivo:</b> capa, resumo e lista.</li>
+<li><b>Atalhos de período:</b> Qualquer data, Este mês, Mês passado, Últimos 3 meses, Últimos 6 meses, Últimos 12 meses, Este ano, Mais antigos que 90 dias. Um clique preenche o Período.</li>
+<li><b>Período:</b> a mesma lista do painel (incluindo os últimos 24 meses e o personalizado, com De e Até).</li>
+<li><b>Data de referência:</b> Abertura, Última atualização, Solução, Fechamento ou Prazo de solução.</li>
+<li><b>Situação:</b> Em aberto, Atrasados, Todos...</li>
+<li><b>Ordenar:</b> a ordem dos chamados dentro de cada grupo.</li>
+<li><b>Também valem os filtros da tela:</b> lembra o que vai junto (técnico, grupo, categoria, entidade, requerente, origem, busca).</li>
+<li><b>Baixar.</b></li>
+</ol>
+[[fig:extrair-pdf|PDF executivo do mês passado.]]
+<ol>
+<li><b>PDF executivo</b> selecionado (borda azul).</li>
+<li><b>Mês passado</b> aceso nos atalhos.</li>
+<li>O <b>Período</b> passou para "Mês passado" sozinho.</li>
+<li><b>Baixar.</b></li>
+</ol>
+<div class="warn"><b>Erros comuns:</b> (1) relatório "do mês" com a Situação em <i>Em aberto</i>: os chamados já encerrados ficam de fora — use <b>Todos</b>. (2) Período pela Abertura quando se quer o que foi <i>resolvido</i> no mês: troque a Data de referência para <b>Solução</b>. (3) Mais de 3.000 chamados: o arquivo sai com os 3.000 atualizados mais recentemente; divida por período.</div>
+<div class="tip"><b>Comece pelo painel:</b> filtre a tela até ver o que você quer e só então abra Extrair relatório. O período, a situação e a ordem podem ser trocados na própria gaveta, sem mexer nos filtros da tela.</div>
+<h3>5.1 O Excel</h3>
+<p>O arquivo se chama <code>chamados-AAAAMMDD-HHMM.xlsx</code> (data e hora em que foi gerado) e tem duas abas: <b>Chamados</b> e <b>Resumo</b>. Abaixo, o começo da aba Chamados da amostra (716 chamados dos últimos 12 meses), reproduzido em texto:</p>
+<table><thead><tr><th colspan="6">Relatório de Chamados</th></tr></thead><tbody>
+<tr><td colspan="6"><small>Oakmont Group · Central de Chamados · gerado em 30/11/2026 18:58 por Super-Admin · 716 chamados · Confidencial</small></td></tr>
+<tr><td colspan="6"><small>Situação: Todos · Período: Últimos 12 meses · pela data de abertura · Agrupado por: Status</small></td></tr>
+<tr><td><b>Nº</b></td><td><b>Título</b></td><td><b>Grupo (Status)</b></td><td><b>Requerente</b></td><td><b>Status</b></td><td><b>Prioridade</b></td></tr>
+<tr><td><a>949</a></td><td>[Teste VMO] Treinamento de cibersegurança para o time comercial</td><td>Novo</td><td>Beatriz Rocha</td><td>Novo</td><td>Muito alta</td></tr>
+<tr><td><a>1087</a></td><td>[Demo] Portal de autoatendimento para clientes</td><td>Novo</td><td>Marcos Pereira</td><td>Novo</td><td>Alta</td></tr>
+<tr><td>…</td><td colspan="5"><small>… e as demais colunas escolhidas, até a última linha</small></td></tr>
+</tbody></table>
+<p><b>Aba Chamados, em detalhe</b>:</p>
+<ul>
+<li><b>Topo:</b> "Relatório de Chamados", a linha "Oakmont Group · Central de Chamados · gerado em (data) por (usuário) · (n) chamados · Confidencial" e a linha dos filtros (situação, período e data de referência, agrupamento).</li>
+<li><b>Tabela do Excel</b> com faixas alternadas e o botão de <b>filtro/ordenação em cada coluna</b>. As primeiras colunas são <b>Nº</b>, <b>Título</b> e o <b>grupo</b> do painel (ex.: "Grupo (Status)"); depois, as colunas escolhidas.</li>
+<li><b>Nº com link</b>: clicar abre a ficha do chamado no GLPI.</li>
+<li><b>Datas como data</b> (dá para filtrar por mês e fazer contas) e <b>durações em horas</b>, como número (colunas com "(h)": Tempo em espera, Tempo até a solução, Tempo das tarefas).</li>
+<li><b>Cores:</b> status, prioridade e prazo coloridos como na tela; grupo com a cor clara do grupo.</li>
+<li>Larguras ajustadas, cabeçalho e as colunas Nº/Título <b>fixos ao rolar</b>, impressão em <b>paisagem</b>.</li>
+</ul>
+<p><b>Aba Resumo</b>: a situação, o período e o agrupamento usados e blocos lado a lado com quantidade e <b>%</b>: por status, por prioridade, por mês de abertura, por cliente/entidade, por técnico e pelo agrupamento escolhido.</p>
+<div class="tip"><b>Excel × Excel completo:</b> o primeiro é o relatório para mandar a alguém (só o que você escolheu ver). O completo é para análise: todas as colunas (mais de 40, mais os campos adicionais), pronto para tabela dinâmica.</div>
+<h3>5.2 O PDF executivo</h3>
+[[fig:pdf-lista|PDF executivo da lista: capa com os números e a página de resumo com o início da lista.]]
+<ul>
+<li><b>Arquivo:</b> <code>chamados-AAAAMMDD-HHMM.pdf</code>, A4 paisagem, padrão OAK.</li>
+<li><b>Capa:</b> logo da OAK, "Relatório de Chamados", os filtros e 5 números — Chamados, Em aberto, Atrasados (SLA), Pendentes, Sem técnico.</li>
+<li><b>1. Resumo:</b> barras por status e por prioridade e o quadro "Filtros e colunas" (situação, período, agrupamento e as colunas usadas).</li>
+<li><b>2. Chamados:</b> a lista com as colunas da tela, em grupos como no painel (ex.: "Novo (51)"), número em azul, prioridade e status coloridos.</li>
+<li><b>Todas as páginas:</b> faixa com o logo e o total no topo; rodapé com "Oakmont Group · Central de Chamados · gerado em (data) por (usuário) · Confidencial" e "Página x de y".</li>
+</ul>
+<div class="warn"><b>Muitas colunas no PDF?</b> As colunas dividem a largura da página por peso; com mais de 10–12 colunas o texto fica pequeno. Para mandar a um cliente, deixe só as colunas que importam antes de extrair.</div>

@@ -1,0 +1,4 @@
+/* Central de Chamados: faixa no formulário nativo do chamado (só variáveis do Tabler) */
+.ch-native-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin: .5rem .75rem .75rem; padding: .55rem .75rem;
+    border: 1px solid color-mix(in srgb, var(--tblr-primary) 40%, transparent); border-left: 4px solid var(--tblr-primary); border-radius: .5rem;
+    background: color-mix(in srgb, var(--tblr-primary) 8%, transparent); font-size: .85rem; }

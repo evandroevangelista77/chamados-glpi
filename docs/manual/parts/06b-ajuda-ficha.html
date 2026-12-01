@@ -1,0 +1,142 @@
+<!--ajuda-ficha|6A. Anexos, pré-visualização, Ajuda e assistente na ficha-->
+<p>Desde a versão 0.11.5 a ficha mostra <b>todos os anexos num lugar só</b> e abre a maioria dos arquivos <b>sem baixar</b>. Na 0.12 ela ganhou o botão <b>Ajuda</b>, com orientações que <b>mostram na tela</b> onde fica cada coisa, e o assistente da Central de Ajuda passou a responder <b>com os dados do chamado aberto</b>.</p>
+
+<h3>6A.1 Os anexos do chamado</h3>
+[[flow:Atalho "N anexos">Faixa Anexos do chamado>Ver (pré-visualizar) ou Baixar]]
+[[fig:anexos-1|Chamado #19: o atalho "2 anexos", a faixa Anexos do chamado e o botão Ajuda.]]
+<ol>
+<li><b>Atalho "N anexos"</b> no cabeçalho: mostra quantos arquivos o chamado tem e rola a tela até a faixa de anexos.</li>
+<li><b>Ajuda:</b> abre a gaveta "Ajuda nesta tela" (6A.4).</li>
+<li><b>Anexos do chamado · N anexos:</b> a faixa logo abaixo da descrição. Junta <b>todos</b> os arquivos — os anexados direto ao chamado e os que vieram em acompanhamentos, tarefas e solução.</li>
+<li><b>Arquivo:</b> ícone pelo tipo (PDF, planilha, imagem...), nome e tamanho. Imagens aparecem em miniatura.</li>
+<li><b>De onde veio:</b> "acompanhamento de glpi · 23/10/2026", "tarefa de…", "na abertura"…</li>
+<li><b>Ver:</b> abre a pré-visualização (6A.3).</li>
+<li><b>Baixar</b> (seta para baixo): baixa o arquivo.</li>
+<li><b>"no chamado":</b> arquivo anexado direto ao chamado (pela aba Itens ou pelo GLPI), não a uma resposta.</li>
+<li><b>Documentos:</b> filtro da linha do tempo que mostra só os documentos.</li>
+<li><b>Aba Itens</b>, com a quantidade: ali também se anexa e se retira arquivo (6.10).</li>
+<li><b>Dúvida nesta tela?:</b> o assistente (6A.6).</li>
+</ol>
+[[fig:anexos-tl|Chamado #31: na linha do tempo, cada resposta mostra os seus anexos.]]
+<ol>
+<li><b>Documentos:</b> filtra a linha do tempo pelos documentos.</li>
+<li><b>Documento</b> anexado (ícone de clipe na linha do tempo).</li>
+<li><b>"1 ANEXO":</b> os arquivos daquela resposta.</li>
+<li><b>Cartão do arquivo:</b> ícone, nome e tamanho.</li>
+<li><b>Ver:</b> pré-visualiza.</li>
+<li><b>Baixar.</b></li>
+</ol>
+<div class="note"><b>Permissões:</b> quem vê os anexos é decidido pelo próprio GLPI. Anexo de acompanhamento privado só aparece para quem pode ver privados.</div>
+
+<h3>6A.2 Prévia aberta na linha do tempo</h3>
+<p>Como no formulário do GLPI, dá para <b>ver os anexos só rolando o chamado</b>: na linha do tempo, as imagens aparecem grandes, o PDF já vem aberto e planilhas, Word, PowerPoint, texto e e-mail mostram o começo do conteúdo.</p>
+[[fig:anexos-inline|Chamado #31 com a prévia "Aberta": o PDF aparece dentro da linha do tempo.]]
+<ol>
+<li><b>Prévia dos anexos:</b> a chave fica no topo da linha do tempo (só aparece quando o chamado tem anexos nas respostas).</li>
+<li><b>Aberta</b> (padrão): imagens grandes (até 460 px de altura), PDF aberto com o leitor do navegador (páginas, zoom, imprimir), vídeo e áudio com o player, e o começo dos outros documentos numa caixa com <b>Ver inteiro</b>.</li>
+<li><b>Compacta:</b> volta às miniaturas e aos cartões; para ver, clique em <b>Ver</b>. Útil em chamados com muitos anexos.</li>
+<li><b>Cartão do arquivo</b> continua acima da prévia, com Ver e Baixar.</li>
+<li><b>Prévia</b> do arquivo dentro da linha do tempo.</li>
+</ol>
+<div class="note"><b>Leve:</b> a prévia só carrega quando o anexo chega perto da tela, então chamados longos continuam abrindo rápido. A escolha Aberta/Compacta fica guardada no seu navegador e vale para todos os chamados.</div>
+<h3>6A.3 Ver um arquivo sem baixar (janela de pré-visualização)</h3>
+[[flow:Ver>Janela de pré-visualização>Setas (imagens)>Baixar ou Nova aba>Esc fecha]]
+[[fig:preview-pdf|A janela de pré-visualização de um PDF.]]
+<ol>
+<li><b>Nome do arquivo</b> (e, nas imagens, "1 de N").</li>
+<li><b>Baixar.</b></li>
+<li><b>Nova aba:</b> abre o arquivo inteiro numa aba do navegador.</li>
+<li><b>× Fechar</b> (ou <kbd>Esc</kbd>, ou clicar fora).</li>
+<li><b>Área do arquivo:</b> aqui aparece o PDF, com as páginas e a barra do leitor do navegador. (No print do manual ela ficou em branco porque o navegador usado para as capturas não desenha PDF; no seu navegador o documento aparece.)</li>
+</ol>
+<table><thead><tr><th>Tipo de arquivo</th><th>O que "Ver" mostra</th></tr></thead><tbody>
+<tr><td>Imagem (png, jpg, gif, webp...)</td><td>Miniatura na faixa; clicar amplia. <b>Setas</b> (ou ← →) passam pelas imagens do chamado.</td></tr>
+<tr><td>PDF</td><td>O documento na janela, com o leitor do navegador.</td></tr>
+<tr><td>Planilha (xlsx, xls, ods, csv)</td><td>Uma aba por planilha, até 300 linhas × 40 colunas, com as <b>fórmulas já calculadas</b>.</td></tr>
+<tr><td>Word / ODT</td><td>O texto com títulos, negrito, listas e tabelas.</td></tr>
+<tr><td>PowerPoint / ODP</td><td>O texto de cada slide.</td></tr>
+<tr><td>Texto (txt, log, json, xml...)</td><td>O conteúdo; JSON sai formatado.</td></tr>
+<tr><td>E-mail (.eml)</td><td>Cabeçalho (de, para, assunto, data), corpo e a lista dos anexos citados.</td></tr>
+<tr><td>ZIP</td><td>A lista do que tem dentro.</td></tr>
+<tr><td>Áudio e vídeo</td><td>Tocam no player.</td></tr>
+<tr><td>Outros (dwg, rar, msg...)</td><td>"só baixar": o cartão mostra apenas o Baixar.</td></tr>
+</tbody></table>
+<div class="tip"><b>Seguro:</b> a pré-visualização só abre documentos do próprio chamado (ou das respostas dele) e confere a permissão do GLPI; o conteúdo é mostrado como texto, sem executar nada do arquivo.</div>
+
+<h3>6A.4 Ajuda nesta tela</h3>
+[[flow:Ajuda>Procurar ou escolher o assunto>Ler>Mostrar na tela]]
+[[fig:ajuda-1|A gaveta "Ajuda nesta tela".]]
+<ol>
+<li><b>Ajuda nesta tela:</b> abre pelo botão <b>Ajuda</b> do cabeçalho da ficha.</li>
+<li><b>Procurar:</b> digite o que quer ("anexo", "SLA", "pendente", "não consigo enviar") e a lista filtra na hora.</li>
+<li><b>Grupo</b> de assuntos (aqui, "Encontrar na ficha").</li>
+<li><b>Assunto:</b> clique para abrir a explicação.</li>
+<li><b>Outro grupo</b> ("Responder e anexar").</li>
+<li><b>Fechar.</b></li>
+</ol>
+[[fig:ajuda-2|O assunto "Onde estão os anexos do chamado" aberto.]]
+<ol>
+<li><b>Assunto aberto.</b></li>
+<li><b>Explicação com os dados deste chamado</b> ("Este chamado tem 2 anexos"). Os textos usam o status, o prazo, o técnico, a pendência e o limite de upload reais.</li>
+<li><b>Mostrar na tela:</b> fecha a gaveta e destaca, passo a passo, onde fica cada coisa (6A.5).</li>
+</ol>
+<h4>Os 40 assuntos</h4>
+<table><thead><tr><th>Grupo</th><th>Assuntos</th></tr></thead><tbody>
+<tr><td><b>Encontrar na ficha</b></td><td>Onde estão os anexos do chamado · Onde vejo o status do chamado · Onde vejo o prazo (SLA) · Quem está atendendo o chamado · Histórico: o que já foi feito · O que são os avisos (sininho) · Categoria, prioridade, origem e outros dados · Outros chamados do mesmo requerente · PDF / relatório do atendimento</td></tr>
+<tr><td><b>Responder e anexar</b></td><td>Como responder ao requerente · Como anexar um arquivo ou print · Resposta privada (só a equipe vê) · Registrar tarefa e tempo gasto · Respostas rápidas (modelos)</td></tr>
+<tr><td><b>Status, pendência e SLA</b></td><td>Pôr em pendente (aguardando algo) · Tirar de pendente (retomar) · O prazo (SLA) estourou ou está perto · Por que o prazo não anda / horas úteis · O que significa cada status</td></tr>
+<tr><td><b>Pessoas, classificação e campos</b></td><td>Mudar categoria, prioridade ou tipo · Adicionar observador, trocar técnico ou grupo · Vincular computador, equipamento ou outro item · Campos adicionais (Fields) · Editar título, descrição ou prazos · Assumir o chamado</td></tr>
+<tr><td><b>Solucionar, fechar e reabrir</b></td><td>Solucionar o chamado · Fechar de vez · Reabrir ou solução recusada</td></tr>
+<tr><td><b>Quando algo não funciona</b></td><td>Não consigo enviar a resposta · O anexo não sobe ou não abre · Não consigo assumir / botão não aparece · Não consigo solucionar · Sem permissão / acesso negado · Não acho o chamado / sumiu da lista · Chamado na área (entidade) errada · Campo obrigatório não deixa salvar · Abrir no formulário do GLPI</td></tr>
+<tr><td><b>Lista de chamados</b></td><td>Filtrar e achar chamados no painel · Exportar para Excel ou PDF · Escolher as colunas da lista</td></tr>
+</tbody></table>
+
+<h3>6A.5 "Mostrar na tela": a orientação passo a passo</h3>
+<p>A orientação escurece a ficha, acende só o lugar certo e explica num balão. Antes, ela <b>abre o que estiver fechado</b>: a caixa de resposta, uma aba da lateral ou o menu ⋯.</p>
+[[fig:guia-anexos-1|Orientação "Onde estão os anexos", passo 1: o atalho no cabeçalho.]]
+<ol>
+<li><b>Destaque:</b> o atalho "2 anexos", aceso no meio da tela escurecida.</li>
+<li><b>Balão</b> com o título do assunto e a explicação do passo.</li>
+<li><b>"1 de 2":</b> em que passo você está.</li>
+<li><b>Próximo.</b></li>
+<li><b>×:</b> encerra a orientação.</li>
+</ol>
+[[fig:guia-anexos-2|Passo 2: a faixa Anexos do chamado.]]
+<ol>
+<li><b>Destaque</b> da faixa de anexos (a tela rola sozinha até ela).</li>
+<li><b>"2 de 2":</b> último passo.</li>
+<li><b>Voltar:</b> passo anterior.</li>
+<li><b>Entendi:</b> fecha a orientação.</li>
+<li>Repare: na linha do tempo, o acompanhamento mostra o seu anexo ("1 ANEXO").</li>
+</ol>
+[[fig:guia-pend-1|Orientação "Pôr em pendente", passo 1: ela abriu a caixa de resposta sozinha.]]
+<ol>
+<li><b>Caixa de resposta</b> aberta automaticamente pela orientação.</li>
+<li><b>Destaque:</b> o campo "Depois de enviar".</li>
+<li><b>Balão:</b> "Escolha aqui um motivo para o chamado ficar pendente depois de enviar."</li>
+<li><b>Próximo.</b></li>
+<li><b>"1 ANEXO"</b> numa resposta da linha do tempo…</li>
+<li>…com o cartão do arquivo, Ver e Baixar.</li>
+</ol>
+[[fig:guia-pend-2|Passo 2: o menu ⋯ destacado.]]
+<ol>
+<li><b>Destaque:</b> o menu ⋯ (Mais ações).</li>
+<li><b>Balão:</b> "Ou abra este menu e escolha Pôr em pendente."</li>
+<li><b>Voltar.</b></li>
+<li><b>Entendi.</b></li>
+</ol>
+<div class="tip"><b>Mandar a orientação para alguém:</b> o endereço <code>…/plugins/chamados/front/ficha.php?id=N#guia=pendente</code> abre a ficha já com a orientação daquele assunto. A chave de cada assunto é a do <code>src/Guide.php</code> (ex.: <code>anexos</code>, <code>anexar</code>, <code>pendente</code>, <code>retomar</code>, <code>solucionar</code>, <code>erro_enviar</code>). Para quem mantém o manual: no console do navegador, <code>window.chGuide('anexos')</code> abre a orientação na hora.</div>
+
+<h3>6A.6 O assistente na ficha ("Dúvida nesta tela?")</h3>
+[[flow:Dúvida nesta tela?>Escrever a dúvida>Resposta com os dados do chamado>Mostrar na tela]]
+[[fig:assistente-ficha|O assistente OAK respondendo "como coloco este chamado em pendente?".]]
+<ol>
+<li><b>Dúvida nesta tela?</b> — a árvore no canto da ficha. Clique para abrir o assistente (só com a Central de Ajuda ativa).</li>
+<li><b>Assistente OAK:</b> o mesmo assistente do Portal OAK.</li>
+<li><b>A sua pergunta</b>, em palavras comuns.</li>
+<li><b>Resposta:</b> o assunto da Ajuda que combina com a pergunta, com os dados deste chamado.</li>
+<li><b>Mostrar na tela:</b> fecha o chat e faz a orientação passo a passo (6A.5).</li>
+<li><b>Escreva sua dúvida:</b> campo da próxima pergunta (Enter envia).</li>
+<li><b>Fechar.</b></li>
+</ol>
+<div class="note"><b>Como o assistente decide:</b> dentro da ficha, ele procura primeiro nos 40 assuntos da Ajuda (antes de responder o status de um chamado pelo número). Fora da ficha, só usa esses assuntos quando a pergunta fala de chamado. A ligação aparece na Central de Ajuda em Configuração → "O assistente conversa com" (<code>chamados_guia</code>), ligada uma vez na instalação.</div>

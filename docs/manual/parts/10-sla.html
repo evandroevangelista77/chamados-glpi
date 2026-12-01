@@ -1,0 +1,42 @@
+<!--sla|10. Diagnóstico de SLA-->
+<p>Responde à pergunta "por que o prazo não respeita o calendário do cliente?" e corrige. Nada é alterado sem você clicar em <b>Corrigir</b> ou <b>Recalcular</b>.</p>
+<div class="note"><b>Onde fica:</b> Painel → <b>Diagnóstico de SLA</b> (direito Configuração).</div>
+[[flow:Diagnóstico de SLA>Ler críticos e atenção>Corrigir>Simular>Recalcular os chamados]]
+[[fig:sla-1|Diagnóstico de SLA: indicadores, simulador e o começo das constatações.]]
+<ol>
+<li><b>Críticos:</b> problemas que fazem o SLA ignorar o calendário. Clique para a lista na gaveta.</li>
+<li><b>Atenção:</b> pontos que podem ser intencionais (24×7, feriados, entidades).</li>
+<li><b>Prazos divergentes:</b> chamados em aberto com o prazo gravado diferente do que o GLPI calcula hoje.</li>
+<li><b>Hora do servidor</b> e o fuso do PHP (ex.: America/Sao_Paulo).</li>
+<li><b>Simulador: quando o SLA vence?</b></li>
+<li><b>SLA:</b> escolha o SLA (SLM › nível, assumir ou solução).</li>
+<li><b>Chamado aberto em:</b> data e hora de abertura de teste (o padrão é a próxima sexta às 17:01, um caso clássico de fim de expediente).</li>
+<li><b>Entidade do chamado:</b> de qual cliente (o calendário pode vir da entidade).</li>
+<li><b>Simular:</b> mostra Abertura → Começa a contar → <b>Vence</b>, o calendário usado (ou <b>24×7</b> em vermelho), a definição do SLA e as horas úteis × corridas. O cálculo é o do próprio GLPI.</li>
+<li><b>"Nenhum SLA cadastrado":</b> no laboratório não há SLM, então o simulador não tem o que simular.</li>
+<li><b>Configuração:</b> as constatações em grupos (Fuso horário, SLA, Calendários, Entidades).</li>
+<li><b>Situação</b> de cada constatação: OK (verde), Informação (azul), Atenção (laranja), Crítico (vermelho).</li>
+<li><b>Ação:</b> o botão <b>Corrigir</b>, quando há correção automática (pede confirmação).</li>
+</ol>
+[[fig:sla-2|Calendários e Chamados com prazo divergente.]]
+<ol>
+<li><b>Calendários:</b> um item por calendário.</li>
+<li><b>Atenção:</b> "sem feriados em 2026".</li>
+<li><b>Detalhe</b> com o caminho do conserto ("Cadastre-os em Configurar → Listas suspensas → Feriados e ligue ao calendário").</li>
+<li><b>OK:</b> o calendário com o expediente de cada dia.</li>
+<li><b>Chamados com prazo divergente:</b> a lista para recalcular.</li>
+<li><b>Vazio:</b> "Nenhum chamado em aberto com prazo divergente".</li>
+</ol>
+<h3>10.1 O que é verificado</h3>
+<table><thead><tr><th>Área</th><th>Verificação</th><th>Gravidade</th></tr></thead><tbody>
+<tr><td>Fuso horário</td><td>Relógio do banco e do PHP diferentes; PHP em UTC.</td><td>Crítico</td></tr>
+<tr><td>SLA</td><td>Nível de SLA/OLA calculando com <b>outro calendário</b> que o do SLM (correção: copia o calendário do SLM para o nível); SLM sem dia útil.</td><td>Crítico</td></tr>
+<tr><td>SLA</td><td>SLM que conta 24×7.</td><td>Atenção</td></tr>
+<tr><td>SLA</td><td>"Fim do expediente" ignorado (só vale para prazos em dias ou meses); nenhum SLM cadastrado.</td><td>Informação</td></tr>
+<tr><td>Calendários</td><td>Cache de duração desatualizado (correção: recalcular o cache).</td><td>Crítico</td></tr>
+<tr><td>Calendários</td><td>Calendário sem horário (vira 24×7); sem feriados no ano.</td><td>Atenção</td></tr>
+<tr><td>Entidades</td><td>Entidades sem calendário (os SLMs com "calendário do chamado" usam o da entidade).</td><td>Crítico</td></tr>
+</tbody></table>
+<h3>10.2 Recalcular os chamados</h3>
+<p>Corrigir a configuração <b>não muda</b> os prazos já gravados. Na seção <b>Chamados com prazo divergente</b>, cada chamado mostra o prazo (Solução ou Assumir), o valor <b>gravado</b> e o <b>calculado hoje</b>, com <b>Recalcular</b>. <b>Recalcular todos (N)</b> regrava todos de uma vez, depois de confirmar; cada recálculo fica registrado no histórico do chamado.</p>
+<div class="warn"><b>Ordem certa:</b> 1) corrija os críticos; 2) confira com o simulador; 3) só então recalcule os chamados.</div>

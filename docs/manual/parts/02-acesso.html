@@ -1,0 +1,44 @@
+<!--acesso|2. Visão geral e acesso-->
+<p>A Central de Chamados troca as três telas de chamado do GLPI que a equipe mais usa por telas no padrão OAK:</p>
+<table><thead><tr><th>Tela do GLPI</th><th>Na Central vira</th><th>Endereço</th></tr></thead><tbody>
+<tr><td>Assistência → Chamados (a lista)</td><td><b>Painel</b>: indicadores, filtros e Tabela principal (cap. 3)</td><td><code>/plugins/chamados/front/painel.php</code></td></tr>
+<tr><td>Formulário de um chamado (<code>ticket.form.php?id=N</code>)</td><td><b>Ficha do chamado</b> (cap. 6)</td><td><code>/plugins/chamados/front/ficha.php?id=N</code></td></tr>
+<tr><td>Criar chamado (botão "+")</td><td><b>Novo chamado</b> em 3 passos (cap. 7)</td><td><code>/plugins/chamados/front/novo.php</code></td></tr>
+</tbody></table>
+<h3>2.1 Quem pode usar</h3>
+<p>O acesso é controlado pelo direito <b>Central de Chamados</b> (<code>plugin_chamados</code>), em <b>Administração → Perfis → (perfil) → aba Central de Chamados</b>:</p>
+<table><thead><tr><th>Direito</th><th>O que libera</th></tr></thead><tbody>
+<tr><td><b>Ler</b></td><td>Usar o painel, a ficha, o Novo chamado, as colunas e os relatórios. O que cada pessoa vê e pode alterar continua sendo decidido pelos direitos de chamado do GLPI (ver todos, ver do grupo, atribuir, solucionar...).</td></tr>
+<tr><td><b>Configuração (substituir as telas nativas)</b></td><td>Abrir Configuração e Diagnóstico de SLA, cadastrar motivos de pendência e definir as colunas padrão para todos.</td></tr>
+</tbody></table>
+[[flow:Administração>Perfis>Abrir o perfil>Aba Central de Chamados>Marcar Ler / Configuração>Salvar]]
+<ol>
+<li>Menu <b>Administração → Perfis</b> e clique no perfil (ex.: Técnico).</li>
+<li>O GLPI pode pedir para <b>confirmar a sua senha</b> ("Confirmation required — Sensitive area"): é uma proteção do próprio GLPI para telas de permissão.</li>
+<li>Abra a aba <b>Central de Chamados</b> (na lista de abas à esquerda).</li>
+<li>Na linha <b>Central de Chamados</b>, marque <b>Ler</b> e, se for o caso, <b>Configuração (substituir as telas nativas)</b>.</li>
+<li><b>Salvar.</b> Quem já estava logado pode precisar sair e entrar de novo para a mudança valer.</li>
+</ol>
+<p>Na instalação, o plugin dá <b>tudo</b> aos perfis que configuram o GLPI (administrador, Super-Admin) e <b>só Ler</b> aos demais perfis da interface padrão (central). Perfis da interface simplificada (Self-Service) não usam a Central: eles continuam nas telas do GLPI.</p>
+<h3>2.2 Onde encontrar</h3>
+<ul>
+<li><b>Menu Assistência → Central de Chamados.</b></li>
+<li><b>Assistência → Chamados</b>: com a configuração padrão, já abre o painel da Central.</li>
+<li><b>Portal OAK</b> (Central de Ajuda): o cartão "Central de Chamados" no grupo Atendimento e os atalhos <i>Abrir chamado</i>, <i>Meus chamados</i>, <i>Chamados atrasados</i> e <i>Chamados sem técnico</i>. O assistente responde a perguntas como "onde vejo os chamados atrasados?" com esses atalhos.</li>
+<li><b>Links dos e-mails do GLPI</b> (<code>ticket.form.php?id=N</code>): abrem direto a ficha.</li>
+</ul>
+<h3>2.3 Desvio das telas nativas e como voltar a elas</h3>
+<p>O desvio é feito no carregamento da página, só para pedidos de leitura (GET) e só para quem tem o direito da Central. Ele <b>nunca</b> acontece quando:</p>
+<ul>
+<li>a lista nativa é aberta com filtros (busca salva, link com critérios) — continua na busca do GLPI;</li>
+<li>o endereço tem <code>?nativo=1</code>;</li>
+<li>o chamado é criado com parâmetros (a partir de um computador, de um modelo, de um problema...) ou o link força uma aba;</li>
+<li>a pessoa usa a interface simplificada.</li>
+</ul>
+<table><thead><tr><th>Quero...</th><th>Como</th></tr></thead><tbody>
+<tr><td>A lista nativa do GLPI</td><td>Botão <b>Visão clássica</b> no painel (abre <code>front/ticket.php?nativo=1</code>).</td></tr>
+<tr><td>O formulário nativo de um chamado</td><td>Na ficha, <b>⋯ (Mais ações) → Abrir no GLPI</b>. A escolha vale <b>30 minutos</b> para aquele chamado: salvar no GLPI volta para o formulário nativo, não para a ficha. Ao abrir a ficha de novo, o prazo é zerado.</td></tr>
+<tr><td>O formulário completo de criação</td><td>No Novo chamado, botão <b>Formulário completo do GLPI</b>.</td></tr>
+<tr><td>Voltar do formulário nativo para a ficha</td><td>A faixa <b>"Você está no formulário nativo do GLPI" → Voltar à ficha</b>, no topo do formulário.</td></tr>
+</tbody></table>
+<div class="note"><b>Cada desvio liga e desliga separadamente</b> em Configuração (cap. 9): lista → painel, formulário → ficha e criar → Novo chamado.</div>
