@@ -40,6 +40,10 @@ class Assistente
     public static function answer(string $q, bool $strict = false): ?array
     {
         $ticket = self::ctxTicket();
+        // "como aprendo a usar a Central de Chamados?": a trilha de aprendizado (artigos da base)
+        if (class_exists(\GlpiPlugin\Ajuda\Training::class) && \GlpiPlugin\Ajuda\Training::isLearn($q) && ($strict || preg_match('/central de chamados/', Guide::fold($q)))) {
+            return \GlpiPlugin\Ajuda\Training::learn('chamados');
+        }
         // pedido de dados ("quais chamados estão com SLA vencido?", "meus chamados") é consulta ao vivo, antes da orientação de uso
         if ($strict && class_exists(\GlpiPlugin\Ajuda\TicketStatus::class) && preg_match('/\b(quais|quantos?|quantas?|quanto|quem|lista\w*|mostr\w*|meus|minhas|me de)\b/', Guide::fold($q))
             && !preg_match('/\b(onde|como)\b/', Guide::fold($q)) && ($tq = \GlpiPlugin\Ajuda\TicketStatus::detect($q))) {
