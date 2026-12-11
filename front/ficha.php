@@ -178,6 +178,7 @@ $slaHtml = "<div class='ch-facts'>"
     . '<div><span>Tempo para assumir</span>' . $e(Tickets::dt($t['time_to_own'])) . '</div>'
     . "<div><span>Prazo de solução</span><b" . ($late ? " class='text-danger'" : '') . '>' . $e(Tickets::dt($t['time_to_resolve'])) . '</b></div>'
     . '<div><span>Situação</span>' . $e(Tickets::dueText($t)) . '</div>'
+    . ((int) $t['status'] === 4 && $t['begin_waiting_date'] ? '<div><span>Pendente desde</span>' . $e(Tickets::dt($t['begin_waiting_date'])) . '</div>' : '')
     . '<div><span>Solucionado em</span>' . $e(Tickets::dt($t['solvedate'])) . '</div>'
     . '<div><span>Tempo pendente</span>' . $e($fmtTime((int) $t['waiting_duration'])) . '</div>'
     . '<div><span>SLA</span>' . $e((int) $t['slas_id_ttr'] ? (string) Dropdown::getDropdownName('glpi_slas', (int) $t['slas_id_ttr']) : 'Nenhum (prazo manual)') . '</div>'
@@ -290,6 +291,9 @@ $btn = '';
 if ($canTake) {
     $btn .= Menu::actionForm('take', ['tickets_id' => $id], "<button class='btn btn-primary' type='submit'><i class='ti ti-hand-grab me-1'></i>Assumir</button>");
 }
+if ($canPend && (int) $t['status'] !== 4) {
+    $btn .= "<button type='button' class='btn btn-outline-warning' data-drawer='pending' title='O SLA para de contar enquanto o chamado estiver pendente'><i class='ti ti-player-pause me-1'></i>Pendente</button>";
+}
 if ($canUpdate && (int) $t['status'] === 4) {
     $btn .= Menu::actionForm('resume', ['tickets_id' => $id], "<button class='btn " . ($canTake ? 'btn-outline-primary' : 'btn-primary') . "' type='submit'><i class='ti ti-player-play me-1'></i>Retomar</button>");
 } elseif ($canSolve) {
@@ -322,10 +326,25 @@ $techName = $techs ? Tickets::actorName($techs[0]) . (count($techs) > 1 ? ' +' .
 $techHtml = $techName !== ''
     ? "<span class='ch-head-who' title='Técnico'>" . ($techs[0][0] === 'user' ? Ui::avatar(Tickets::actorName($techs[0])) : "<span class='ch-av-ic'><i class='ti ti-users-group'></i></span>") . '<span>' . $e($techName) . '</span></span>'
     : "<span class='ch-head-who none' title='Técnico'><span class='ch-av none'>?</span><span>ninguém assumiu</span></span>";
-$dueHtml = $t['time_to_resolve']
-    ? "<button type='button' class='ch-head-due" . ($late ? ' late' : '') . ($slaAlert ? ' alert' : '') . "' data-drawer='sla' style='--c:$slaColor' title='Prazo de solução: " . $e(Tickets::dt($t['time_to_resolve'])) . "'>"
-        . "<i class='ti " . ($late ? 'ti-alarm-off' : 'ti-alarm') . "'></i>" . $e(Tickets::dueText($t)) . '</button>'
-    : "<button type='button' class='ch-head-due none' data-drawer='sla' title='Sem prazo de solução'><i class='ti ti-alarm'></i>sem prazo</button>";
+// prazo, pendência e situação do SLA: o que precisa ser visto sem abrir nada
+$paused = Tickets::isPaused($t);
+$pendSince = (int) $t['status'] === 4 ? (string) ($t['begin_waiting_date'] ?: ($pendNow['date_begin'] ?? '')) : '';
+[$slaLabel, $slaStateColor, $slaStateIcon] = Tickets::slaState($t);
+if ($t['time_to_resolve']) {
+    $dueWord = !Tickets::isOpen($t) ? 'Prazo era' : ($late && !$paused ? 'Venceu em' : 'Vence em');
+    $dueRest = !Tickets::isOpen($t) || $paused ? '' : ' · ' . trim(preg_replace('/^(Vence em|Atrasado) /u', $late ? 'atrasado ' : 'faltam ', Tickets::dueText($t)));
+    $dueHtml = "<button type='button' class='ch-head-due" . ($late ? ' late' : '') . ($slaAlert && !$paused ? ' alert' : '') . "' data-drawer='sla' style='--c:" . ($paused && !$late ? 'var(--tblr-secondary)' : $slaColor) . "' title='" . ($paused ? 'Prazo atual: quando o chamado voltar, o GLPI adia o prazo pelo tempo parado' : 'Prazo de solução') . "'>"
+        . "<i class='ti " . ($late ? 'ti-alarm-off' : 'ti-calendar-due') . "'></i><span>" . $dueWord . ' <b>' . $e(Tickets::dt($t['time_to_resolve'])) . '</b>' . $e($dueRest) . '</span></button>';
+} else {
+    $dueHtml = "<button type='button' class='ch-head-due none' data-drawer='sla' title='Sem prazo de solução'><i class='ti ti-alarm'></i>sem prazo</button>";
+}
+if ($pendSince !== '') {
+    $dueHtml .= "<span class='ch-head-since' title='Quando o chamado ficou pendente'><i class='ti ti-hourglass'></i><span>Pendente desde <b>" . $e(Tickets::dt($pendSince)) . '</b> (' . $e(Pending::ago(max(0, strtotime(Tickets::now()) - strtotime($pendSince)))) . ')</span></span>';
+}
+if ($paused || ((int) $t['status'] === 4 && !$t['time_to_resolve'])) {
+    $dueHtml .= "<button type='button' class='ch-head-sla' data-drawer='sla' style='--c:" . ($paused ? $slaStateColor : '#94a3b8') . "' title='" . ($paused ? 'O relógio do SLA não corre enquanto o chamado está pendente' : 'Pendente, mas sem prazo de solução') . "'>"
+        . "<i class='ti " . ($paused ? $slaStateIcon : 'ti-player-pause') . "'></i>" . $e($paused ? $slaLabel : 'Pendente (sem SLA)') . '</button>';
+}
 
 // avisos: um só botão discreto que abre a lista (nada de faixa de sinais na tela)
 $lastAct = $timeline ? ($timeline[array_key_first($timeline)]['item']['date'] ?? $t['date_mod']) : null;
@@ -357,6 +376,56 @@ if ($notes) {
     $noteHtml = "<button type='button' class='ch-head-notes" . ($warn ? ' warn' : '') . "' data-drawer='avisos' title='Avisos do chamado'><i class='ti ti-bell'></i>" . count($notes) . ' aviso' . (count($notes) > 1 ? 's' : '') . '</button>';
 }
 
+// ---------------------------------------------------------------- relógios de SLA/OLA, próxima ação e etapas
+$timers = \GlpiPlugin\Chamados\SlaTimers::for($t, $pendNow);
+$worst = \GlpiPlugin\Chamados\SlaTimers::worst($timers);
+$overdue = array_values(array_filter($timers, fn ($x) => in_array($x['state'], ['run', 'off'], true) && $x['left'] < 0));
+$replyBtn = fn (string $label, string $cls = 'btn-primary') => "<a class='btn $cls' href='#ch-reply' data-ch-focus><i class='ti ti-message-reply me-1'></i>" . $e($label) . '</a>';
+$nextLevel = 'info';
+$nextIcon = 'ti-message-reply';
+$nextTitle = 'Em atendimento';
+$nextText = 'Registre o andamento para o requerente ou solucione quando estiver resolvido.';
+$nextBtn = $canFollowup || $canTask ? $replyBtn('Registrar andamento') : '';
+$statusNow = (int) $t['status'];
+if ($statusNow === 6) {
+    $nextLevel = '';
+} elseif ($statusNow === 5) {
+    [$nextLevel, $nextIcon, $nextTitle, $nextText, $nextBtn] = ['mute', 'ti-circle-check', 'Solucionado: aguardando o requerente', 'Se ele recusar a solução, o chamado volta para o atendimento. Sem retorno, o GLPI fecha sozinho no prazo configurado.', ''];
+} elseif ($statusNow === 4) {
+    
+    $back = $pendNow && !empty($pendNow['date_report']) ? ' Retorno previsto: ' . Tickets::dt($pendNow['date_report']) . '.' : '';
+    [$nextLevel, $nextIcon, $nextTitle] = ['mute', 'ti-player-pause', 'Aguardando: ' . $pendName];
+    $nextText = 'Os relógios de SLA estão parados' . ($pendSince !== '' ? ' desde ' . Tickets::dt($pendSince) : '') . '. Quando houver retorno, retome o atendimento.' . $back;
+    $nextBtn = $canUpdate ? Menu::actionForm('resume', ['tickets_id' => $id], "<button class='btn btn-primary' type='submit'><i class='ti ti-player-play me-1'></i>Retomar atendimento</button>") : '';
+} elseif ($overdue) {
+    $o = $overdue[0];
+    [$nextLevel, $nextIcon] = ['crit', 'ti-flame'];
+    $nextTitle = 'Prazo estourado: ' . $o['label'] . ' (' . $o['kind'] . ')';
+    $nextText = ucfirst(\GlpiPlugin\Chamados\SlaTimers::leftText($o)) . '. Responda o requerente e registre o motivo do atraso.';
+    $nextBtn = $replyBtn('Responder agora');
+} elseif ($open && empty($actors['tech']) && empty($actors['techg'])) {
+    [$nextLevel, $nextIcon, $nextTitle] = [$worst && $worst['left'] < 3600 ? 'crit' : 'warn', 'ti-user-question', 'Ninguém assumiu este chamado'];
+    $nextText = $worst ? 'O prazo de ' . mb_strtolower($worst['label']) . ' (' . $worst['kind'] . ') acaba em ' . \GlpiPlugin\Chamados\SlaTimers::leftText($worst) . ' úteis.' : 'O requerente aguarda um técnico.';
+    $nextBtn = ($canTake ? Menu::actionForm('take', ['tickets_id' => $id], "<button class='btn btn-primary' type='submit'><i class='ti ti-hand-grab me-1'></i>Assumir</button>") : '')
+        . ($canUpdate ? "<button type='button' class='btn btn-outline-primary' data-ch-sheet='ch-people'><i class='ti ti-user-plus me-1'></i>Atribuir a outro</button>" : '');
+} elseif ($open && !$interactions) {
+    [$nextLevel, $nextIcon, $nextTitle] = [$worst && $worst['left'] < 3600 ? 'warn' : 'info', 'ti-message-exclamation', 'Responda ao requerente'];
+    $nextText = 'Ninguém respondeu ainda.' . ($worst ? ' ' . $worst['kind'] . ' de ' . mb_strtolower($worst['label']) . ': faltam ' . \GlpiPlugin\Chamados\SlaTimers::leftText($worst) . ' úteis.' : '');
+    $nextBtn = $replyBtn('Responder');
+} elseif ($worst) {
+    $nextText = 'Próximo prazo: ' . mb_strtolower($worst['label']) . ' (' . $worst['kind'] . ') em ' . \GlpiPlugin\Chamados\SlaTimers::leftText($worst) . ' úteis. Registre o andamento ou solucione.';
+}
+$nextHtml = $nextLevel !== '' ? "<div class='ch-nx ch-nx-$nextLevel'><span class='ch-nx-ic'><i class='ti $nextIcon'></i></span><div class='ch-nx-t'><div class='ch-nx-k'>Próxima ação</div><b>" . $e($nextTitle) . '</b><span>' . $e($nextText) . "</span></div>" . ($nextBtn !== '' ? "<div class='ch-nx-b'>$nextBtn</div>" : '') . '</div>' : '';
+$stepDefs = [['Aberto', true], ['Atribuído', !empty($actors['tech']) || !empty($actors['techg'])], ['1ª resposta', $interactions > 0 || !empty($t['takeintoaccountdate'])], ['Solucionado', $statusNow >= 5]];
+$stepHtml = "<ol class='ch-stp' aria-label='Etapas do atendimento'>";
+$stepCur = true;
+foreach ($stepDefs as [$sLabel, $sDone]) {
+    $cls = $sDone ? 'done' : ($stepCur ? 'cur' : '');
+    $stepCur = $stepCur && $sDone;
+    $stepHtml .= "<li class='$cls'><i class='ti " . ($sDone ? 'ti-check' : 'ti-point') . "'></i>" . $e($sLabel) . '</li>';
+}
+$stepHtml .= '</ol>';
+
 echo "<div class='ch-head'><div class='ch-head-main'><div class='ch-crumb'>Chamados</div><h2><span class='ch-head-id'>#$id</span> " . $e($t['name']) . '</h2>'
     . "<div class='ch-head-meta'>$statusPill$techHtml$dueHtml" . ($allDocs ? "<a class='ch-head-notes ch-head-att' href='#ch-anexos' title='Ver os anexos do chamado'><i class='ti ti-paperclip'></i>" . count($allDocs) . ' anexo' . (count($allDocs) > 1 ? 's' : '') . '</a>' : '') . ($escalated ? "<span class='ch-pill-status' style='--c:#ef4444'><i class='ti ti-urgent'></i>Escalonado</span>" : '') . "$noteHtml</div></div>"
     . "<div class='ch-head-actions'>$btn</div></div>";
@@ -372,7 +441,9 @@ if (!empty($_SESSION['ch_pdf_offer'][$id]) && in_array((int) $t['status'], [5, 6
               . "<button class='btn btn-primary' type='submit'><i class='ti ti-download me-1'></i>Baixar PDF do atendimento</button></form>"
             : "<a class='btn btn-primary ms-auto' href='" . $e($pdfUrl) . "'><i class='ti ti-download me-1'></i>Baixar PDF do atendimento</a>") . '</div>';
 }
-echo "<div class='ch-ficha'><div class='ch-main'>";
+echo "<div class='ch-ficha ch-ficha3'>";
+ob_start();   // coluna central: montada primeiro, ordenada com as laterais no final
+echo "<div class='ch-main'>" . $nextHtml . $stepHtml;
 
 // descrição
 $author = (int) $t['users_id_recipient'];
@@ -591,6 +662,7 @@ foreach ($entries as $en) {
     }
 }
 echo '</div></div>';
+$centerHtml = ob_get_clean();
 
 // ---------------------------------------------------------------- coluna lateral: resumos em leitura; editar abre o painel lateral
 // a lateral é uma só, em abas; cada aba tem um único "Editar" no topo
@@ -784,8 +856,14 @@ $reqNames = implode(', ', array_map(fn ($a) => Tickets::actorName([$a['kind'], $
 $dlRow = fn (array $x) => '<dt>' . $e($x[0]) . '</dt><dd>' . ($x[2] ?? false ? $x[1] : $e($x[1])) . '</dd>';
 $essential = [['Requerente', $reqNames], ['Categoria', Tickets::categoryName((int) $t['itilcategories_id'])],
     ['Prioridade', "<span class='ch-dot' style='--c:$pc'></span>" . $e($pl), true], ['Origem', $origin], ['Entidade', Tickets::entityName((int) $t['entities_id'])]];
+[$slaL, $slaC] = Tickets::slaState($t);
+$essential[] = [Tickets::isOpen($t) && $late && !Tickets::isPaused($t) ? 'Venceu em' : 'Vence em', $t['time_to_resolve'] ? Tickets::dt($t['time_to_resolve']) : '—'];
+if ((int) $t['status'] === 4 && ($since = (string) ($t['begin_waiting_date'] ?: ($pendNow['date_begin'] ?? ''))) !== '') {
+    $essential[] = ['Pendente desde', Tickets::dt($since)];
+}
+$essential[] = ['Situação do SLA', "<span class='ch-sla-state' style='--c:$slaC'>" . $e($slaL) . '</span>', true];
 $dl = [['Tipo', Tickets::typeName((int) $t['type'])], ['Urgência · impacto', ($allLevels[(int) $t['urgency']] ?? '—') . ' · ' . ($allLevels[(int) $t['impact']] ?? '—')],
-    ['Localização', $location], ['Aberto em', Tickets::dt($t['date'])], ['1º atendimento até', Tickets::dt($t['time_to_own'])], ['Prazo de solução', Tickets::dt($t['time_to_resolve'])], ['SLA', $slaNames ?: '—']];
+    ['Localização', $location], ['Aberto em', Tickets::dt($t['date'])], ['1º atendimento até', Tickets::dt($t['time_to_own'])], ['SLA', $slaNames ?: '—']];
 if ($olaNames) {
     $dl[] = ['OLA', implode(' · ', $olaNames)];
 }
@@ -805,28 +883,133 @@ if ($tagsHtml !== '') {
 }
 $dl[] = ['Última atualização', Tickets::dt($t['date_mod'])];
 $detBody = "<dl class='ch-dl'>" . implode('', array_map($dlRow, $essential)) . '</dl>'
-    . "<details class='ch-more'><summary>Mais detalhes</summary><dl class='ch-dl'>" . implode('', array_map($dlRow, $dl)) . '</dl>'
+    . "<details class='ch-more'><summary>Mais detalhes</summary><dl class='ch-dl'>" . implode('', array_map($dlRow, array_merge($essential, $dl))) . '</dl>'
     . ($canUpdate ? "<div class='ch-sec-quick'>" . $editLink('ch-fields', 'Editar título, descrição e prazos') . '</div>' : '') . '</details>';
 $panes = ['det' => ['Detalhes', 'ti-info-circle', 0, $detBody, $canUpdate ? $editLink('ch-class') : '']] + $panes;
 if ($xfHtml !== '') {
     $panes['xf'] = ['Campos', 'ti-list-details', 0, str_replace("<details class='ch-xf-wrap'>", "<details class='ch-xf-wrap ch-xf-intab' open>", $xfHtml), ''];
 }
 
-echo "<aside class='ch-side'><div class='ch-tabs' role='tablist' aria-label='Informações do chamado'>";
-$first = true;
-foreach ($panes as $k => [$label, $icon, $n]) {
-    echo "<button type='button' role='tab' class='ch-tab" . ($first ? ' on' : '') . "' id='ch-tab-$k' aria-controls='ch-pane-$k' aria-selected='" . ($first ? 'true' : 'false') . "' data-ch-tab='$k'>"
-        . "<i class='ti $icon'></i>" . $e($label) . ($n ? " <em>$n</em>" : '') . '</button>';
-    $first = false;
+// ---------------------------------------------------------------- colunas: esquerda (propriedades, solicitante, itens, artigos), centro, direita (prazos, pendência)
+$kv = fn (string $label, string $val) => "<div class='ch-kv'><span>" . $e($label) . "</span><b>$val</b></div>";
+$cardHead = fn (string $icon, string $title, string $action = '', string $count = '') => "<div class='ch-lc-h'><i class='ti $icon'></i><h3>" . $e($title) . ($count !== '' ? " <em>$count</em>" : '') . '</h3>' . ($action !== '' ? "<span class='ch-lc-a'>$action</span>" : '') . '</div>';
+$techUsers = array_filter($links['tech'], fn ($a) => $a['kind'] === 'user');
+$techGroups = array_filter($links['tech'], fn ($a) => $a['kind'] === 'group');
+$nameOf = fn (array $a) => Tickets::actorName([$a['kind'], $a['id'], $a['mail']]);
+$propRows = $kv('Status', $statusPill)
+    . $kv('Prioridade', "<span class='ch-dot' style='--c:$pc'></span>" . $e($pl))
+    . $kv('Tipo', $e(Tickets::typeName((int) $t['type'])))
+    . $kv('Categoria', (int) $t['itilcategories_id'] ? $e(Tickets::categoryName((int) $t['itilcategories_id'])) : "<em class='ch-none'>Sem categoria</em>")
+    . $kv('Entidade', $e(Tickets::entityName((int) $t['entities_id'])))
+    . $kv('Origem', $e($origin))
+    . ($location !== '—' ? $kv('Localização', $e($location)) : '')
+    . $kv('Aberto', "<span title='" . $e(Tickets::dt($t['date'])) . "'>" . $e(Tickets::ago($t['date'])) . '</span>')
+    . $kv('Atualizado', "<span title='" . $e(Tickets::dt($t['date_mod'])) . "'>" . $e(Tickets::ago($t['date_mod'])) . '</span>');
+$left = "<section class='ch-lc' id='ch-card-props'>" . $cardHead('ti-adjustments-horizontal', 'Propriedades', $canUpdate ? $editLink('ch-class') : '')
+    . "<div class='ch-lc-b ch-kvs'>$propRows</div>"
+    . "<details class='ch-more ch-lc-more'><summary>Mais detalhes</summary><dl class='ch-dl'>" . implode('', array_map($dlRow, array_merge($essential, $dl))) . '</dl>'
+    . ($canUpdate ? "<div class='ch-sec-quick'>" . $editLink('ch-fields', 'Editar título, descrição e prazos') . '</div>' : '') . '</details></section>';
+
+// solicitante: contato, números e os últimos chamados dele
+$reqBlocks = '';
+foreach ($links['req'] as $a) {
+    $n = $nameOf($a);
+    $contact = '';
+    if ($a['kind'] === 'user' && $a['id'] > 0) {
+        $u = new User();
+        if ($u->getFromDB($a['id'])) {
+            $mail = (string) \UserEmail::getDefaultForUser($a['id']);
+            $phone = trim((string) ($u->fields['mobile'] ?: $u->fields['phone']));
+            $contact = ($mail !== '' ? "<a href='mailto:" . $e($mail) . "' title='Enviar e-mail'><i class='ti ti-mail'></i>" . $e($mail) . '</a>' : '')
+                . ($phone !== '' ? "<span><i class='ti ti-phone'></i>" . $e($phone) . '</span>' : '');
+        }
+    } elseif ($a['mail'] !== '') {
+        $contact = "<a href='mailto:" . $e($a['mail']) . "'><i class='ti ti-mail'></i>" . $e($a['mail']) . '</a>';
+    }
+    $ic = $a['kind'] === 'group' ? 'ti-users-group' : ($a['kind'] === 'supplier' ? 'ti-truck' : '');
+    $reqBlocks .= "<div class='ch-rq'>" . ($ic ? "<span class='ch-av-ic'><i class='ti $ic'></i></span>" : Ui::avatar($n)) . "<div class='ch-rq-t'><b>" . $e($n) . '</b>' . ($contact !== '' ? "<div class='ch-rq-c'>$contact</div>" : '') . '</div></div>';
 }
-echo '</div>';
-$first = true;
-foreach ($panes as $k => [$label, , , $body, $action]) {
-    echo "<section class='ch-pane' role='tabpanel' id='ch-pane-$k' aria-labelledby='ch-tab-$k'" . ($first ? '' : ' hidden') . ($k === 'items' ? " data-ch-items-pane" : '') . '>'
-        . ($action !== '' ? "<div class='ch-pane-h'>$action</div>" : '') . $body . '</section>';
-    $first = false;
+$obsNames = implode(', ', array_map($nameOf, $links['obs']));
+$recent = '';
+foreach (array_slice($history, 0, 3) as $h) {
+    [$hl, $hc] = Tickets::status((int) $h['status']);
+    $recent .= "<a class='ch-rl' href='" . $e(Menu::ticketUrl((int) $h['id'])) . "' style='--c:$hc'><span class='ch-dot'></span><span class='ch-rl-n'>#" . (int) $h['id'] . ' ' . $e(Tickets::plain((string) $h['name'], 60)) . '</span><em>' . $e($hl) . '</em></a>';
 }
-echo '</aside></div>';
+// equipe: quem atende, grupo e observadores, com o botão de atribuir
+$teamRow = fn (string $title, array $list, string $role, string $empty) => "<div class='ch-role'><div class='ch-role-t'>" . $e($title) . '</div>'
+    . ($list ? implode('', array_map(fn ($a) => $person($a, $role, false), $list)) : "<div class='ch-person none'><span class='ch-av none'>?</span><span>" . $e($empty) . '</span></div>') . '</div>';
+$left .= "<section class='ch-lc' id='ch-card-team'>" . $cardHead('ti-users', 'Equipe', $canUpdate ? "<button type='button' class='btn btn-sm btn-primary' data-ch-sheet='ch-people'><i class='ti ti-user-plus me-1'></i>Atribuir</button>" : '')
+    . "<div class='ch-lc-b'>" . $teamRow('Responsável', $techUsers, 'tech', 'Ninguém assumiu') . ($techGroups ? $teamRow('Grupo', $techGroups, 'tech', '') : '')
+    . $teamRow('Observadores', $links['obs'], 'obs', 'Nenhum observador')
+    . ($quickPeople !== '' ? "<div class='ch-sec-quick'>$quickPeople</div>" : '') . '</div></section>';
+
+$left .= "<section class='ch-lc' id='ch-card-people'>" . $cardHead('ti-user-circle', 'Solicitante')
+    . "<div class='ch-lc-b'>" . ($reqBlocks ?: "<div class='ch-none'>Sem solicitante</div>")
+    . "<div class='ch-mini'><div><b>" . $historyOpen . '</b><span>outros em aberto</span></div><div><b>' . count($history) . '</b><span>chamados no histórico</span></div></div>'
+    . ($recent !== '' ? "<div class='ch-rls'>$recent</div>" . ($history ? "<button type='button' class='ch-link mt-1' data-drawer='hist'><i class='ti ti-history'></i>Ver todos (" . count($history) . ')</button>' : '') : "<div class='small text-secondary'>É o primeiro chamado dele.</div>")
+    . '</div></section>';
+
+// itens vinculados e anexos
+$left .= "<section class='ch-lc' id='ch-card-items' data-ch-items-pane>" . $cardHead('ti-devices', 'Itens vinculados', $panes['items'][4], (string) (count($itemLinks) + count($docLinks)) !== '0' ? (string) (count($itemLinks) + count($docLinks)) : '')
+    . "<div class='ch-lc-b'>" . $panes['items'][3] . '</div></section>';
+
+// artigos sugeridos pela Central de Ajuda (busca no navegador, pela categoria e pelo texto do chamado)
+if (Plugin::isPluginActive('ajuda')) {
+    $left .= "<section class='ch-lc ch-kb' id='ch-card-kb' data-ch-kb='" . $e($CFG_GLPI['root_doc'] . '/plugins/ajuda') . "' data-q='" . $e(mb_substr(trim($t['name'] . ' ' . Tickets::plain((string) $t['content'], 300)), 0, 400))
+        . "' data-itil='" . (int) $t['itilcategories_id'] . "'>" . $cardHead('ti-bulb', 'Artigos sugeridos')
+        . "<div class='ch-lc-b'><div class='small text-secondary' data-ch-kb-list>Buscando na Central de Ajuda...</div>"
+        . "<div class='ch-kb-links'><a href='" . $e($CFG_GLPI['root_doc'] . '/plugins/ajuda/front/portal.php') . "' target='_blank' rel='noopener'><i class='ti ti-search'></i>Pesquisar na Central</a>"
+        . "<a href='" . $e($CFG_GLPI['root_doc'] . '/plugins/ajuda/front/assistente.php') . "' target='_blank' rel='noopener'><i class='ti ti-message-chatbot'></i>Assistente</a></div></div></section>";
+}
+if ($xfHtml !== '') {
+    $left .= "<section class='ch-lc' id='ch-card-xf'>" . $cardHead('ti-list-details', 'Campos adicionais') . "<div class='ch-lc-b'>" . str_replace("<details class='ch-xf-wrap'>", "<details class='ch-xf-wrap ch-xf-intab' open>", $xfHtml) . '</div></section>';
+}
+
+// direita: prazos (relógios compactos, sempre à vista), pendência e atividade
+$right = "<section class='ch-lc ch-prz' id='ch-card-prazos'>" . $cardHead('ti-hourglass', 'Prazos', '', '') . "<div class='ch-lc-b'>";
+if ($timers) {
+    foreach ($timers as $x) {
+        $goalTxt = Tickets::hours($x['goal']) . ($x['cal'] > 0 ? ' úteis' : '');
+        $right .= "<div class='ch-tm' data-timer data-state='" . $e($x['state']) . "' data-goal='" . (int) $x['goal'] . "' data-left='" . (int) $x['left'] . "' title='" . $e('Prazo: ' . Tickets::dt(date('Y-m-d H:i:s', $x['due'])) . ($x['name'] !== '' ? ' · ' . $x['name'] : '')) . "'>"
+            . "<div class='ch-tm-r'><span class='ch-kind ch-kind-" . strtolower($x['kind']) . "'>" . $e($x['kind']) . "</span><span class='ch-tm-l'>" . $e($x['label']) . "</span><span class='ch-tm-c' data-clock>—</span><span class='ch-tm-i' data-ic></span></div>"
+            . "<div class='ch-bar4'><i data-fill></i></div>"
+            . "<div class='ch-tm-s'><span data-sub>" . $e($x['note'] !== '' ? $x['note'] : $x['name']) . '</span><span>meta ' . $e($goalTxt) . '</span></div></div>';
+    }
+    $calId = \GlpiPlugin\Chamados\BusinessTime::ticketCalendar($t);
+    $right .= "<div class='ch-prz-cal'><i class='ti ti-calendar'></i>" . ($calId ? 'Horas úteis · ' . $e(Dropdown::getDropdownName('glpi_calendars', $calId)) : '24×7 (sem calendário)') . '</div>';
+} else {
+    $right .= "<div class='ch-none'>Este chamado não tem SLA, OLA nem prazo definido.</div>" . ($canUpdate ? "<div class='ch-sec-quick'>" . $editLink('ch-fields', 'Definir prazos') . '</div>' : '');
+}
+$right .= '</div></section>';
+
+// pendência: motivo atual (com retomar/trocar) ou os motivos à mão para pôr em pendente
+if ($canPend || $pendNow || $pendHist) {
+    $pb = '';
+    if ($pendNow) {
+        $since = (string) ($pendNow['date_begin'] ?? $pendSince);
+        $report = !empty($pendNow['date_report']) ? (string) $pendNow['date_report'] : '';
+        $pb .= "<div class='ch-pn-now' style='--c:" . $e($pendColor) . "'><i class='ti " . $e($pendIcon) . "'></i><div><b>" . $e($pendName) . '</b><span>desde ' . $e(Tickets::dt($since)) . ' · ' . $e(Pending::ago(max(0, strtotime(Tickets::now()) - strtotime($since)))) . '</span></div></div>'
+            . (trim((string) ($pendNow['comment'] ?? '')) !== '' ? "<div class='ch-pn-why'>" . $e(Tickets::plain((string) $pendNow['comment'], 200)) . '</div>' : '')
+            . ($report !== '' ? "<div class='ch-pn-back" . (strtotime($report) < strtotime(Tickets::now()) ? ' late' : '') . "'><i class='ti ti-calendar-event'></i>Retorno previsto: <b>" . $e(Tickets::dt($report)) . '</b></div>' : '')
+            . "<div class='ch-pn-act'>" . ($canUpdate ? Menu::actionForm('resume', ['tickets_id' => $id], "<button class='btn btn-sm btn-primary' type='submit'><i class='ti ti-player-play me-1'></i>Retomar</button>") : '')
+            . ($canPend ? "<button type='button' class='btn btn-sm btn-outline-secondary' data-drawer='pending'><i class='ti ti-switch-horizontal me-1'></i>Trocar motivo</button>" : '') . '</div>';
+    } elseif ($canPend) {
+        $pb .= "<div class='ch-pn-hint'>Pôr em pendente para o SLA parar de contar. Escolha o motivo:</div><div class='ch-rch'>";
+        foreach (array_slice($reasons, 0, 8, true) as $rid => $r) {
+            $pb .= "<button type='button' class='ch-rchip' style='--c:" . $e($r['color']) . "' data-drawer='pending' data-ch-pend-reason='" . (int) $rid . "'><i class='ti " . $e($r['icon']) . "'></i>" . $e($r['name']) . '</button>';
+        }
+        $pb .= (!$reasons ? "<button type='button' class='ch-rchip' data-drawer='pending'><i class='ti ti-player-pause'></i>Aguardando retorno</button>" : '') . '</div>';
+    }
+    if ($pendHist) {
+        $pb .= "<details class='ch-more ch-lc-more'><summary>Histórico de pendências (" . count($pendHist) . ')</summary>' . $panes['pend'][3] . '</details>';
+    }
+    $right .= "<section class='ch-lc' id='ch-card-pend'>" . $cardHead('ti-player-pause', 'Pendência') . "<div class='ch-lc-b'>$pb</div></section>";
+}
+
+// atividade: números do atendimento
+$right .= "<section class='ch-lc' id='ch-card-act'>" . $cardHead('ti-activity', 'Atividade') . "<div class='ch-lc-b'><div class='ch-mini ch-mini3'><div><b>" . $e($fmtTime($spent)) . '</b><span>tempo gasto</span></div><div><b>' . $interactions . '</b><span>interações</span></div><div><b>' . count($allDocs) . '</b><span>anexos</span></div></div></div></section>';
+
+echo "<div class='ch-left'>$left</div>$centerHtml<div class='ch-right'>$right</div></div>";
 echo "<div class='ch-sheet-backdrop' data-ch-sheet-close hidden></div>" . implode('', $sheets) . '</div>';
 // "Mostrar na tela": os passos de cada assunto (public/js/chamados.js lê daqui)
 echo "<script type='application/json' id='ch-guide-data'>" . json_encode(\GlpiPlugin\Chamados\Guide::tours(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>';

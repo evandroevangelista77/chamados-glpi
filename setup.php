@@ -13,7 +13,7 @@ use Glpi\Plugin\Hooks;
 use GlpiPlugin\Chamados\Access;
 use GlpiPlugin\Chamados\Native;
 
-define('PLUGIN_CHAMADOS_VERSION', '0.13.0');
+define('PLUGIN_CHAMADOS_VERSION', '0.15.0');
 define('PLUGIN_CHAMADOS_MIN_GLPI', '11.0.0');
 define('PLUGIN_CHAMADOS_MAX_GLPI', '12.0.99');
 

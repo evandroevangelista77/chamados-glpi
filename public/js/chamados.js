@@ -776,3 +776,65 @@ document.addEventListener('click', (e) => {
     });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+// ficha: relógios de SLA/OLA ao vivo, artigos sugeridos da Central de Ajuda e motivo de pendência escolhido por atalho
+(() => {
+    if (window.CH_TIMERS) return;
+    window.CH_TIMERS = true;
+    const t0 = Date.now();
+    const fmt = (s) => {
+        const a = Math.abs(Math.round(s));
+        const d = Math.floor(a / 86400), h = Math.floor((a % 86400) / 3600), m = Math.floor((a % 3600) / 60), x = a % 60;
+        const out = d ? `${d} d ${String(h).padStart(2, '0')} h` : (h ? `${h} h ${String(m).padStart(2, '0')} min` : (m ? `${m} min ${String(x).padStart(2, '0')} s` : `${x} s`));
+        return (s < 0 ? '−' : '') + out;
+    };
+    const ICON = {ok: 'ti-clock-play', warn: 'ti-clock-exclamation', crit: 'ti-alarm', late: 'ti-flame', pause: 'ti-player-pause', off: 'ti-moon', met: 'ti-circle-check', missed: 'ti-alarm-off'};
+    const paint = (el) => {
+        const state = el.dataset.state;
+        const goal = Math.max(60, Number(el.dataset.goal));
+        const left0 = Number(el.dataset.left);
+        const left = state === 'run' ? left0 - (Date.now() - t0) / 1000 : left0;
+        let lv = 'ok';
+        if (state === 'met' || state === 'missed' || state === 'pause' || state === 'off') lv = state;
+        else if (left < 0) lv = 'late';
+        else if (left < 1800 || left / goal < 0.1) lv = 'crit';
+        else if (left < 3600 || left / goal < 0.25) lv = 'warn';
+        el.dataset.level = lv;
+        const c = el.querySelector('[data-clock]');
+        c.textContent = lv === 'met' ? 'Cumprido' : (lv === 'missed' ? 'Estourou' : (lv === 'late' ? fmt(left) : fmt(left)));
+        el.querySelector('[data-fill]').style.width = (lv === 'met' || lv === 'missed' ? 100 : Math.max(0, Math.min(100, ((goal - left) / goal) * 100))) + '%';
+        el.querySelector('[data-ic]').innerHTML = `<i class="ti ${ICON[lv] || ICON.ok}"></i>`;
+        if (lv === 'late' && !el.dataset.subSet) { el.dataset.subSet = '1'; const sub = el.querySelector('[data-sub]'); if (sub && !sub.textContent.trim()) sub.textContent = 'Prazo estourado'; }
+    };
+    const timers = () => document.querySelectorAll('[data-timer]');
+    const startTimers = () => { if (timers().length) { timers().forEach(paint); setInterval(() => timers().forEach(paint), 1000); } };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const startKb = () => {
+    const kb = document.querySelector('[data-ch-kb]');
+    if (kb) {
+        const list = kb.querySelector('[data-ch-kb-list]');
+        const itil = kb.dataset.itil || '0';
+        fetch(kb.dataset.chKb + '/ajax/search.php?' + new URLSearchParams({q: kb.dataset.q || '', itil, channel: 'native', limit: 4}), {credentials: 'same-origin', headers: {Accept: 'application/json'}})
+            .then((r) => r.json())
+            .then((d) => {
+                if (!d.ok) { list.textContent = 'A Central de Ajuda não respondeu.'; return; }
+                kb.classList.toggle('has', d.results.length > 0);
+                list.innerHTML = d.results.length
+                    ? '<ul class="ch-help-list">' + d.results.map((x) => `<li><a href="${esc(x.url)}&from=native" target="_blank" rel="noopener">${x.ill || '<i class="ti ti-file-text"></i>'}<span><b>${esc(x.title)}</b><small>${esc(x.category)}</small></span></a></li>`).join('') + '</ul>'
+                    : 'Nenhum artigo parecido na Central de Ajuda.';
+            })
+            .catch(() => { list.textContent = 'Sem resposta da Central de Ajuda.'; });
+    }
+    };
+    const go = () => { startTimers(); startKb(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    document.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-ch-pend-reason]');
+        if (!chip) return;
+        const id = chip.dataset.chPendReason;
+        // a gaveta abre pelo clique; depois escolhe o motivo clicado
+        setTimeout(() => document.querySelector(`.oak-drawer-body input[name="reason_id"][value="${id}"]`)?.click(), 200);
+    });
+})();
+

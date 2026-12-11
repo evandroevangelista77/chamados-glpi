@@ -396,8 +396,8 @@ Columns::save($hadCols ? $prevCols : []);
 
 [$html] = $render('ficha.php', ['id' => $id]);
 $ok('ficha mostra a linha do tempo, a resposta e as ações', str_contains($html, 'ch-tl-item') && str_contains($html, 'ch-reply collapsed') && str_contains($html, 'Abrir no GLPI'));
-$ok('ficha traz os campos editáveis, atores com retirar e itens/anexos', str_contains($html, "id='ch-fields'") && str_contains($html, "value='actor_del'") && str_contains($html, "id='ch-pane-items'") && str_contains($html, "value='attach'"));
-$ok('ficha enxuta: cabeçalho com prazo estourado, lateral em abas e mudanças de status na linha do tempo', str_contains($html, 'ch-head-due late') && str_contains($html, "data-ch-tab='det'") && !str_contains($html, "class='ch-steps'")
+$ok('ficha traz os campos editáveis, atores com retirar e itens/anexos', str_contains($html, "id='ch-fields'") && str_contains($html, "value='actor_del'") && str_contains($html, "id='ch-card-items'") && str_contains($html, "value='attach'"));
+$ok('ficha enxuta: cabeçalho com prazo estourado, três colunas, próxima ação, prazos e mudanças de status na linha do tempo', str_contains($html, 'ch-head-due late') && str_contains($html, 'ch-ficha3') && str_contains($html, 'ch-nx') && str_contains($html, 'ch-card-people') && str_contains($html, 'ch-card-prazos') && !str_contains($html, "class='ch-steps'")
     && str_contains($html, 'mudou o status de') && str_contains($html, 'data-ch-insert') && str_contains($html, "data-ch-tl='event'"));
 $post(['do' => 'solution', 'tickets_id' => $id, 'content' => 'Toner trocado.']);
 $ok('Solução: chamado solucionado', (int) (new Ticket())->getById($id)->fields['status'] === 5);
@@ -519,6 +519,33 @@ $tk2->delete(['id' => $id2], true);
 $slm->delete(['id' => $slmId], true);
 $cal->delete(['id' => $cid], true);
 (new Holiday())->delete(['id' => $hol], true);
+
+
+// ---------------------------------------------------------------- vencimento, pendente desde e SLA pausado
+$sp = new Ticket();
+$spid = (int) $sp->add(['name' => "$tag SLA pausado", 'content' => 'teste de pausa', 'entities_id' => 0, 'time_to_resolve' => date('Y-m-d H:i:s', strtotime('+3 days'))]);
+$sp->getFromDB($spid);
+$render = function () use ($root, $spid) { $_GET = ['id' => $spid]; ob_start(); try { include $root . '/plugins/chamados/front/ficha.php'; } catch (Throwable $e) {} return ob_get_clean(); };
+$h = $render();
+$ok('ficha mostra "Vence em <data e hora>" e quanto falta', str_contains($h, 'Vence em <b>' . Tickets::dt($sp->fields['time_to_resolve']) . '</b>') && str_contains($h, 'faltam') && !str_contains($h, 'Pendente desde'));
+$ok('SLA em andamento enquanto o chamado corre', Tickets::slaState($sp->fields)[0] === 'SLA em andamento' && !Tickets::isPaused($sp->fields));
+$sp->update(['id' => $spid, 'status' => 4]);
+$sp->getFromDB($spid);
+$h = $render();
+$ok('pendente: o SLA fica pausado e não conta como atrasado', Tickets::isPaused($sp->fields) && !Tickets::isLate($sp->fields) && str_starts_with(Tickets::dueText($sp->fields), 'SLA pausado · restam') && Tickets::slaState($sp->fields)[0] === 'SLA pausado');
+$ok('ficha pendente: "Pendente desde <data>", "SLA pausado" e a data do prazo', str_contains($h, 'Pendente desde <b>' . Tickets::dt($sp->fields['begin_waiting_date']) . '</b>') && str_contains($h, 'SLA pausado') && str_contains($h, "class='ch-head-sla'") && str_contains($h, 'Vence em <b>'));
+$ok('prazos: relógio de solução pausado e card de pendência na ficha', str_contains($h, 'data-timer') && str_contains($h, "data-state='pause'") && str_contains($h, 'ch-card-pend') && str_contains($h, 'Retomar'));
+$ok('lateral: Vence em, Pendente desde e Situação do SLA', str_contains($h, '<dt>Vence em</dt>') && str_contains($h, '<dt>Pendente desde</dt>') && str_contains($h, '<dt>Situação do SLA</dt>'));
+// prazo já passado, mas o chamado parou antes de vencer: continua pausado e não atrasado
+$DB->update('glpi_tickets', ['begin_waiting_date' => date('Y-m-d H:i:s', strtotime('-5 days')), 'time_to_resolve' => date('Y-m-d H:i:s', strtotime('-1 day'))], ['id' => $spid]);
+$sp->getFromDB($spid);
+$ok('prazo passou durante a pendência: não é atraso (parou antes de vencer)', !Tickets::isLate($sp->fields) && Tickets::slaState($sp->fields)[0] === 'SLA pausado');
+$late = Tickets::statusWhere('late');
+$ok('filtro "atrasados" não traz o pendente que parou antes de vencer', !countElementsInTable('glpi_tickets', array_merge([['glpi_tickets.id' => $spid]], $late)));
+$DB->update('glpi_tickets', ['begin_waiting_date' => date('Y-m-d H:i:s', strtotime('-1 hour')), 'time_to_resolve' => date('Y-m-d H:i:s', strtotime('-2 days'))], ['id' => $spid]);
+$sp->getFromDB($spid);
+$ok('parou depois de vencido: segue atrasado e o filtro traz', Tickets::isLate($sp->fields) && Tickets::slaState($sp->fields)[0] === 'SLA pausado (já vencido)' && countElementsInTable('glpi_tickets', array_merge([['glpi_tickets.id' => $spid]], Tickets::statusWhere('late'))) === 1);
+$sp->delete(['id' => $spid], true);
 
 // ---------------------------------------------------------------- limpeza
 $tk->delete(['id' => $id], true);

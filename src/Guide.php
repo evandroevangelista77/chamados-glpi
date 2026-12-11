@@ -27,7 +27,7 @@ class Guide
 
     /**
      * Assuntos: chave => [grupo, título, palavras (frases que a pessoa usaria), texto, passos [[seletor, balão, preparo]]].
-     * Preparo: reply | reply:task | reply:solution | tab:<aba> | menu | '' . No texto: {status} {sla} {anexos} {tecnico} {pendencia} {upload}.
+     * Preparo: reply | reply:task | reply:solution | menu | '' . No texto: {status} {sla} {anexos} {tecnico} {pendencia} {upload}.
      */
     public static function topics(): array
     {
@@ -46,8 +46,8 @@ class Guide
                 "O prazo de solução fica no topo da ficha, ao lado do técnico: {sla}.\n\nClique nele para ver os detalhes: prazo de atendimento e de solução, o calendário (horas úteis) e quanto do prazo já foi usado. Fica laranja quando passa de 75% e vermelho quando estoura.",
                 [['.ch-head-due', 'Prazo de solução. Clique para ver os detalhes do SLA.', '']]],
             'tecnico_onde' => ['achar', 'Quem está atendendo o chamado', ['quem esta atendendo', 'tecnico', 'responsavel', 'quem assumiu', 'atribuido', 'atribuir'],
-                "O técnico fica no topo da ficha: {tecnico}.\n\nPara ver todos (técnicos, grupos, requerentes e observadores) abra a aba \"Pessoas\" ao lado.",
-                [['.ch-head-who', 'Técnico responsável pelo chamado.', ''], ['[data-ch-tab="people"]', 'Aqui estão todas as pessoas do chamado.', '']]],
+                "O técnico fica no topo da ficha: {tecnico}.\n\nPara ver todos (técnicos, grupos, requerentes e observadores) abra o cartão \"Equipe\", à esquerda.",
+                [['.ch-head-who', 'Técnico responsável pelo chamado.', ''], ['#ch-card-team', 'Aqui estão o responsável, o grupo e os observadores do chamado.', '']]],
             'linha_tempo' => ['achar', 'Histórico: o que já foi feito', ['historico', 'linha do tempo', 'o que foi feito', 'quem fez', 'acompanhamentos anteriores', 'respostas anteriores', 'mudancas'],
                 "A linha do tempo mostra tudo o que aconteceu, do mais recente ao mais antigo: acompanhamentos, tarefas, soluções, anexos e mudanças de status e de técnico. Use os botões acima dela para filtrar (só acompanhamentos, só tarefas...).",
                 [['.ch-tl-head', 'Linha do tempo e os filtros.', '']]],
@@ -55,8 +55,8 @@ class Guide
                 "O botão \"N avisos\" no topo junta o que pede atenção: ninguém respondeu ainda, ninguém assumiu, sem categoria, outros chamados abertos do mesmo requerente, prazo perto de estourar. Clique para ver a lista e resolver cada um.",
                 [['[data-drawer="avisos"]', 'Clique para ver os avisos deste chamado.', '']]],
             'detalhes' => ['achar', 'Categoria, prioridade, origem e outros dados', ['categoria', 'prioridade', 'urgencia', 'impacto', 'origem', 'tipo', 'entidade', 'detalhes', 'localizacao'],
-                "Ficam na aba \"Detalhes\", ao lado da linha do tempo: requerente, categoria, prioridade, origem, tipo, entidade e mais. Para mudar, clique em \"Editar\" na própria aba.",
-                [['[data-ch-tab="det"]', 'Aba Detalhes: categoria, prioridade, origem...', 'tab:det']]],
+                "Ficam no cartão \"Propriedades\", à esquerda da linha do tempo: requerente, categoria, prioridade, origem, tipo, entidade e mais. Para mudar, clique em \"Editar\" no próprio cartão.",
+                [['#ch-card-props', 'Cartão Propriedades: categoria, prioridade, origem...', '']]],
             'outros_chamados' => ['achar', 'Outros chamados do mesmo requerente', ['outros chamados', 'chamados do cliente', 'chamados do requerente', 'historico do cliente', 'ja abriu antes'],
                 "No menu \"⋯\" (canto superior direito), \"Outros chamados do requerente\" lista os chamados da mesma pessoa. Útil para achar repetições ou um chamado que já trata do mesmo problema.",
                 [['.ch-head-actions [data-bs-toggle="dropdown"]', 'Abra este menu e escolha "Outros chamados do requerente".', '']]],
@@ -101,16 +101,16 @@ class Guide
             // ---------------------------------------------------------------- editar
             'categoria' => ['editar', 'Mudar categoria, prioridade ou tipo', ['mudar categoria', 'trocar categoria', 'categoria errada', 'mudar prioridade', 'aumentar prioridade', 'mudar urgencia', 'mudar tipo', 'incidente ou requisicao', 'reclassificar'],
                 "Aba \"Detalhes\" → \"Editar\": troque tipo, categoria, urgência e impacto (a prioridade se ajusta sozinha pela matriz do GLPI). Ao salvar, o GLPI reaplica as regras e o SLA da nova categoria.",
-                [['[data-ch-tab="det"]', 'Abra a aba Detalhes e clique em "Editar".', 'tab:det']]],
+                [['#ch-card-props', 'No cartão Propriedades, clique em "Editar".', '']]],
             'pessoas' => ['editar', 'Adicionar observador, trocar técnico ou grupo', ['observador', 'adicionar pessoa', 'incluir pessoa', 'trocar tecnico', 'mudar tecnico', 'reatribuir', 'transferir', 'grupo', 'acompanhar', 'copia', 'requerente errado'],
                 "Aba \"Pessoas\" → \"Editar\": retire alguém com o × ao lado do nome ou adicione requerente, observador, técnico ou grupo. Para só acompanhar o chamado, use \"Acompanhar\" (você entra como observador).",
-                [['[data-ch-tab="people"]', 'Abra a aba Pessoas para incluir ou trocar quem participa.', 'tab:people']]],
+                [['#ch-card-team', 'No cartão Equipe, clique em "Atribuir" para incluir ou trocar responsável, grupo e observadores.', '']]],
             'itens' => ['editar', 'Vincular computador, equipamento ou outro item', ['vincular', 'computador', 'equipamento', 'item', 'ativo', 'maquina', 'notebook', 'impressora vinculada'],
                 "Aba \"Itens\" → \"Editar\": escolha o tipo (computador, impressora...), busque pelo nome ou número e clique em \"Vincular\". Ali também dá para anexar documentos direto ao chamado.",
-                [['[data-ch-tab="items"]', 'Aba Itens: equipamentos e documentos do chamado.', 'tab:items']]],
+                [['#ch-card-items', 'Cartão Itens vinculados: equipamentos e documentos do chamado.', '']]],
             'campos' => ['editar', 'Campos adicionais (Fields)', ['campos adicionais', 'campo adicional', 'fields', 'campo obrigatorio', 'parceiro', 'spare', 'rat', 'indisponibilidade'],
-                "Os campos adicionais ficam na aba \"Campos\". Clique em \"Editar\" no bloco para preencher. Campos com * são obrigatórios: sem eles o GLPI não deixa salvar.",
-                [['[data-ch-tab="xf"]', 'Aba Campos: campos adicionais do chamado.', 'tab:xf']]],
+                "Os campos adicionais ficam no cartão \"Campos adicionais\". Clique em \"Editar\" no bloco para preencher. Campos com * são obrigatórios: sem eles o GLPI não deixa salvar.",
+                [['#ch-card-xf', 'Cartão Campos adicionais do chamado.', '']]],
             'titulo' => ['editar', 'Editar título, descrição ou prazos', ['editar titulo', 'mudar titulo', 'editar descricao', 'corrigir descricao', 'mudar prazo', 'alterar prazo', 'data de vencimento'],
                 "Menu \"⋯\" → \"Editar título, descrição e prazos\". Grava pelo GLPI: regras, SLA, notificações e histórico continuam valendo.",
                 [['.ch-head-actions [data-bs-toggle="dropdown"]', 'Abra este menu e escolha "Editar título, descrição e prazos".', '']]],
@@ -154,8 +154,8 @@ class Guide
                 "A área (entidade) é do próprio chamado e vem da abertura. Para mudar, use \"Abrir no GLPI\" (menu \"⋯\"): o formulário completo do GLPI permite trocar a entidade, com as regras de SLA e categoria da nova área.",
                 [['.ch-head-actions [data-bs-toggle="dropdown"]', 'Menu "⋯" → "Abrir no GLPI".', '']]],
             'erro_obrigatorio' => ['erros', 'Campo obrigatório não deixa salvar', ['campo obrigatorio', 'obrigatorio', 'nao deixa salvar', 'falta preencher', 'mandatory'],
-                "Campos com * (do modelo de chamado do GLPI ou dos campos adicionais) precisam estar preenchidos. A mensagem vermelha no topo diz qual. Preencha na aba \"Detalhes\" ou \"Campos\" e tente de novo.",
-                [['[data-ch-tab="xf"]', 'Campos adicionais: os com * são obrigatórios.', 'tab:xf']]],
+                "Campos com * (do modelo de chamado do GLPI ou dos campos adicionais) precisam estar preenchidos. A mensagem vermelha no topo diz qual. Preencha nos cartões \"Propriedades\" ou \"Campos adicionais\" e tente de novo.",
+                [['#ch-card-xf', 'Campos adicionais: os com * são obrigatórios.', '']]],
             'nativo' => ['erros', 'Abrir no formulário do GLPI', ['formulario do glpi', 'abrir no glpi', 'visao antiga', 'tela antiga', 'formulario completo', 'nativo'],
                 "Menu \"⋯\" → \"Abrir no GLPI\" abre o formulário original do GLPI (fica valendo 30 minutos para este chamado). Use para o que a ficha não faz, como trocar a entidade.",
                 [['.ch-head-actions [data-bs-toggle="dropdown"]', 'Menu "⋯" → "Abrir no GLPI".', '']]],

@@ -265,7 +265,9 @@ class Tickets
         $ago = date('Y-m-d H:i:s', strtotime($now) - 30 * DAY_TIMESTAMP);
         return match ($status) {
             'all' => [],
-            'late' => [['glpi_tickets.status' => self::OPEN], ['NOT' => ['glpi_tickets.time_to_resolve' => null]], ['glpi_tickets.time_to_resolve' => ['<', $now]]],
+            // pendente só conta como atrasado se o prazo venceu antes de parar (o SLA fica pausado)
+            'late' => [['glpi_tickets.status' => self::OPEN], ['NOT' => ['glpi_tickets.time_to_resolve' => null]], ['glpi_tickets.time_to_resolve' => ['<', $now]],
+                ['OR' => [['NOT' => ['glpi_tickets.status' => 4]], ['glpi_tickets.begin_waiting_date' => null], [new \Glpi\DBAL\QueryExpression('`glpi_tickets`.`begin_waiting_date` > `glpi_tickets`.`time_to_resolve`')]]]],
             'noassign' => [['glpi_tickets.status' => self::OPEN], ['NOT' => ['glpi_tickets.id' => self::assignedSub('glpi_tickets_users', 'users_id')]],
                 ['NOT' => ['glpi_tickets.id' => self::assignedSub('glpi_groups_tickets', 'groups_id')]]],
             'mine' => [['glpi_tickets.status' => self::OPEN], ['glpi_tickets.id' => self::assignedSub('glpi_tickets_users', 'users_id', (int) \Session::getLoginUserID())]],
@@ -427,11 +429,41 @@ class Tickets
         return in_array((int) $t['status'], self::OPEN, true);
     }
 
+    /**
+     * Prazo pausado: chamado pendente com prazo de solução. O GLPI adia o prazo (com SLA ou manual) pelo tempo parado quando o
+     * chamado volta; enquanto está pendente, o relógio não corre.
+     */
+    public static function isPaused(array $t): bool
+    {
+        return (int) ($t['status'] ?? 0) === 4 && !empty($t['time_to_resolve']) && !empty($t['begin_waiting_date']);
+    }
+
+    /**
+     * Situação do prazo para exibir: [rótulo, cor, ícone]. Pausado (pendente), Vencido, No prazo, Cumprido, Não cumprido ou Sem prazo.
+     */
+    public static function slaState(array $t): array
+    {
+        if (empty($t['time_to_resolve'])) {
+            return ['Sem prazo', '#94a3b8', 'ti-alarm'];
+        }
+        if (!self::isOpen($t)) {
+            return self::isLate($t) ? ['Não cumprido', '#ef4444', 'ti-alarm-off'] : ['Cumprido', '#22c55e', 'ti-circle-check'];
+        }
+        if (self::isPaused($t)) {
+            return self::isLate($t) ? ['SLA pausado (já vencido)', '#ef4444', 'ti-player-pause'] : ['SLA pausado', '#f59e0b', 'ti-player-pause'];
+        }
+        return self::isLate($t) ? ['SLA vencido', '#ef4444', 'ti-alarm-off'] : ['SLA em andamento', '#22c55e', 'ti-clock-play'];
+    }
+
     public static function isLate(array $t): bool
     {
         $due = $t['time_to_resolve'] ?? null;
         if (!$due) {
             return false;
+        }
+        // pendente: só está atrasado se o prazo já tinha vencido quando parou
+        if (self::isPaused($t)) {
+            return strtotime((string) $t['begin_waiting_date']) > strtotime((string) $due);
         }
         $end = self::isOpen($t) ? self::now() : ($t['solvedate'] ?: ($t['closedate'] ?: self::now()));
         return strtotime((string) $end) > strtotime((string) $due);
@@ -464,6 +496,12 @@ class Tickets
         }
         if (!self::isOpen($t)) {
             return self::isLate($t) ? 'Fora do prazo' : 'No prazo';
+        }
+        if (self::isPaused($t)) {
+            // tempo que restava quando o chamado parou
+            $left = (int) BusinessTime::remaining($t, strtotime((string) $t['begin_waiting_date']));
+            $txt = self::usesCalendar($t) ? self::hours(abs($left)) . ' úteis' : BusinessTime::human($left);
+            return $left < 0 ? 'SLA pausado (atrasado ' . $txt . ')' : 'SLA pausado · restam ' . $txt;
         }
         $left = BusinessTime::remaining($t, strtotime(self::now()));
         $cal = self::usesCalendar($t);
